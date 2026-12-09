@@ -1,0 +1,61 @@
+// Función de Vercel: recibe el formulario de la web, te avisa por email
+// y manda una respuesta automática a quien lo envía. Usa Resend (resend.com).
+// Variables de entorno en Vercel: RESEND_API_KEY, CONTACT_TO, CONTACT_FROM
+
+const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const clip = (t, n) => String(t == null ? "" : t).slice(0, n);
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ ok: false });
+  const d = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  if (d.web) return res.status(200).json({ ok: true }); // trampa anti-spam
+
+  const nombre = clip(d.nombre, 120).trim();
+  const email = clip(d.email, 200).trim();
+  if (nombre.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(400).json({ ok: false });
+
+  const KEY = process.env.RESEND_API_KEY;
+  const TO = process.env.CONTACT_TO || "elgranbartenderspain@gmail.com";
+  const FROM = process.env.CONTACT_FROM || "El Gran Bartender <onboarding@resend.dev>";
+  if (!KEY) return res.status(500).json({ ok: false });
+
+  const motivo = clip(d.motivo, 60);
+  const filas = [
+    ["Motivo", motivo], ["Nombre", nombre], ["Email", email], ["Teléfono", clip(d.tel, 40)],
+    ["Marca", clip(d.marca, 120)], ["Web o Instagram", clip(d.sitio, 160)], ["Interés", clip(d.interes, 80)],
+    [clip(d.pregunta, 120) || "Antes", clip(d.antes, 80)], ["Ediciones", clip(d.ediciones, 200)],
+    ["Mensaje", clip(d.mensaje, 2000)],
+  ].filter((r) => r[1]);
+  const tabla = filas.map((r) => `<tr><td style="padding:4px 12px 4px 0;color:#555"><b>${esc(r[0])}</b></td><td>${esc(r[1]).replace(/\n/g, "<br>")}</td></tr>`).join("");
+
+  const send = (body) => fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  try {
+    // 1) Aviso para el equipo (al responder, contestas directamente a la persona)
+    const a = await send({
+      from: FROM, to: [TO], reply_to: email,
+      subject: `[Web] ${motivo}${d.marca ? " · " + clip(d.marca, 80) : ""} · ${nombre}`,
+      html: `<table style="font:15px/1.5 Arial,sans-serif">${tabla}</table>`,
+    });
+    if (!a.ok) return res.status(502).json({ ok: false });
+
+    // 2) Respuesta automática a quien escribe
+    const primero = esc(nombre.split(" ")[0]);
+    await send({
+      from: FROM, to: [email], reply_to: TO,
+      subject: "Hemos recibido tu mensaje · El Gran Bartender",
+      html: `<div style="font:15px/1.6 Arial,sans-serif;max-width:520px">
+        <p>Hola, ${primero}:</p>
+        <p>Gracias por escribir a <b>El Gran Bartender Spain</b>. Hemos recibido tu mensaje y una persona del equipo te contestará por email lo antes posible.</p>
+        <p>Si quieres añadir algo, responde a este correo.</p>
+        <p>Un saludo,<br><b>El equipo de El Gran Bartender</b></p></div>`,
+    });
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    return res.status(500).json({ ok: false });
+  }
+};
