@@ -12,11 +12,13 @@
 <meta property="og:site_name" content="El Gran Bartender Spain">
 <meta property="og:title" content="El Gran Bartender Spain · Clásico y Flair detrás de la misma barra">
 <meta property="og:description" content="Competición de coctelería con categorías Clásico y Flair. Próxima edición: Ibiza III, 27 y 28 de abril de 2027, en Sa Peixateria.">
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="https://www.elgranbartenderspain.com/og.png">
+<meta property="og:url" content="https://www.elgranbartenderspain.com/">
+<link rel="canonical" href="https://www.elgranbartenderspain.com/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="El Gran Bartender Spain">
 <meta name="twitter:description" content="Competición de coctelería: Clásico y Flair. Próxima edición en Ibiza, 27 y 28 de abril de 2027.">
-<meta name="twitter:image" content="og.png">
+<meta name="twitter:image" content="https://www.elgranbartenderspain.com/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Event","name":"El Gran Bartender Ibiza · III edición","startDate":"2027-04-27","endDate":"2027-04-28","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode","eventStatus":"https://schema.org/EventScheduled","location":{"@type":"Place","name":"Sa Peixateria","address":{"@type":"PostalAddress","addressLocality":"Ibiza","addressCountry":"ES"}},"organizer":{"@type":"Organization","name":"El Gran Bartender Spain"},"description":"Competición de coctelería con categorías Clásico y Flair."}</script>
 <meta name="theme-color" content="#0890A8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap">
@@ -751,7 +753,7 @@ M[0].compF=P(`Pietro Puccio (Italia)|220,8;Athos Crocé (Italia)|217;Alessandro 
 /* VÍDEOS por edición. Pega aquí los enlaces (YouTube, Vimeo) o la ruta de un archivo .mp4 subido junto a index.html.
    Claves: "Asturias VI","Asturias V","Asturias IV","Asturias III","Asturias II","Asturias I","Ibiza II","Ibiza I","Mini Gran Bartender My Village"
    Ejemplo: "Asturias VI":[["https://youtu.be/XXXXXXXXXXX","Aftermovie"],["final.mp4","Final Flair"]] */
-var VID={"Asturias I":[["edicion-1-oviedo-2020.mp4","Edición I · Oviedo 2020"]],"Asturias III":[["edicion-3-oviedo-2022.mp4","Edición III · Llagar de Colloto · vídeo promocional"]]};
+var VID={"Asturias II":[["edicion-2-pola-de-siero-2021.mp4","Edición II · Espacio Tarumba, Pola de Siero 2021"]],"Asturias I":[["edicion-1-oviedo-2020.mp4","Edición I · Oviedo 2020"]],"Asturias III":[["edicion-3-oviedo-2022.mp4","Edición III · Llagar de Colloto · vídeo promocional"]]};
 [[A,"Asturias"],[I,"Ibiza"],[M,"Mini Gran Bartender"]].forEach(function(g){g[0].forEach(function(e){var k=g[1]+" "+e.n;if(VID[k])e.vid=VID[k]})});
 function vEmb(u){u=String(u).trim();var m;
  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/))return{t:"yt",id:m[1]};
