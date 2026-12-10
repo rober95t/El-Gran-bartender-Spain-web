@@ -753,7 +753,7 @@ M[0].compF=P(`Pietro Puccio (Italia)|220,8;Athos Crocé (Italia)|217;Alessandro 
 /* VÍDEOS por edición. Pega aquí los enlaces (YouTube, Vimeo) o la ruta de un archivo .mp4 subido junto a index.html.
    Claves: "Asturias VI","Asturias V","Asturias IV","Asturias III","Asturias II","Asturias I","Ibiza II","Ibiza I","Mini Gran Bartender My Village"
    Ejemplo: "Asturias VI":[["https://youtu.be/XXXXXXXXXXX","Aftermovie"],["final.mp4","Final Flair"]] */
-var VID={"Asturias II":[["edicion-2-pola-de-siero-2021.mp4","Edición II · Espacio Tarumba, Pola de Siero 2021"]],"Asturias I":[["edicion-1-oviedo-2020.mp4","Edición I · Oviedo 2020"]],"Asturias III":[["edicion-3-oviedo-2022.mp4","Edición III · Llagar de Colloto · vídeo promocional"]]};
+var VID={"Asturias II":[["https://youtu.be/Dv_kmEPv7zo","Edición II · Espacio Tarumba, Pola de Siero 2021"]],"Asturias I":[["edicion-1-oviedo-2020.mp4","Edición I · Oviedo 2020"]],"Asturias III":[["edicion-3-oviedo-2022.mp4","Edición III · Llagar de Colloto · vídeo promocional"]]};
 [[A,"Asturias"],[I,"Ibiza"],[M,"Mini Gran Bartender"]].forEach(function(g){g[0].forEach(function(e){var k=g[1]+" "+e.n;if(VID[k])e.vid=VID[k]})});
 function vEmb(u){u=String(u).trim();var m;
  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/))return{t:"yt",id:m[1]};
