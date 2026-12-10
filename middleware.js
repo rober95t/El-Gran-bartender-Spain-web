@@ -1,5 +1,5 @@
 // Candado temporal de la web: pide usuario y contraseña a quien entre.
-// La contraseña NO está en el código: se guarda en Vercel (variable SITE_PASSWORD).
+// La contraseña NO está en el código: se guarda en Vercel (variable SITE_WORD o SITE_PASSWORD).
 // Para quitar el candado cuando la web esté terminada: borra este archivo de GitHub.
 
 export const config = { matcher: '/(.*)' };
@@ -22,9 +22,10 @@ function pide(texto, estado) {
 }
 
 export default function middleware(request) {
-  const clave = (typeof process !== 'undefined' && process.env && process.env.SITE_PASSWORD) || '';
+  const env = (typeof process !== 'undefined' && process.env) || {};
+  const clave = env.SITE_PASSWORD || env.SITE_WORD || '';
   if (!clave) {
-    return pide('Web en construcción. Falta configurar SITE_PASSWORD en Vercel.', 503);
+    return pide('Web en construcción. Falta configurar la contraseña (SITE_WORD) en Vercel.', 503);
   }
   const cab = request.headers.get('authorization') || '';
   if (cab.startsWith('Basic ')) {
