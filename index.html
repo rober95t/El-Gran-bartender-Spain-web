@@ -279,6 +279,7 @@ footer .wrap{display:block}.hero .eyebrow{margin:0 0 22px;max-width:none;opacity
 .vd{margin:0}.vd video{max-height:78vh;object-fit:contain}.vd video,.vd iframe,.vp{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;display:block;background:#06323C}
 .vp{position:relative;cursor:pointer;background:linear-gradient(135deg,var(--teal),#06323C);padding:0}
 .vp span{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--acc);transition:transform .2s}.vp:hover span{transform:scale(1.1)}
+#vz{border:0;padding:0;background:rgba(3,18,22,.94);width:100vw;height:100vh;max-width:none;max-height:none;color:#fff}#vz::backdrop{background:rgba(3,18,22,.94)}#vz .vzw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 64px 44px;gap:12px}#vz .vzf{width:min(100%,calc((100vh - 150px)*16/9));aspect-ratio:16/9}#vz iframe{width:100%;height:100%;border:0;border-radius:8px;display:block;background:#000}#vz p{margin:0;text-align:center;font-weight:700;opacity:.9}#vz .vzx{position:absolute;top:12px;right:12px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:1.5rem;cursor:pointer}@media(max-width:700px){#vz .vzw{padding:60px 10px 20px}}.vp .vth{transition:transform .4s}.vp:hover .vth{transform:scale(1.04)}.vp:hover .vth.lo{transform:scale(1.38)}
 .vp{overflow:hidden}.vp .vth{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px}.vp .vth.lo{transform:scale(1.34)}.vp span{z-index:1;box-shadow:0 4px 18px rgba(0,0,0,.45)}
 .vp span::after{content:"";position:absolute;left:26px;top:20px;border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #06323C}
 .vd figcaption{font-size:.88rem;margin-top:6px;opacity:.85}
@@ -784,6 +785,7 @@ pos();ui(H.classList.contains("off"))})()</script>
 </div></section>
 </main>
 <dialog id="cm" aria-labelledby="cmt"><button class="x" id="cx" aria-label="Cerrar">×</button><div id="cc"></div></dialog>
+<dialog id="vz" aria-label="Vídeo ampliado"><div class="vzw"><div class="vzf"></div><p></p></div><button type="button" class="vzx" aria-label="Cerrar">×</button></dialog>
 <dialog id="zm" aria-label="Foto ampliada"><img alt=""><button type="button" class="zx" aria-label="Cerrar">×</button></dialog>
 <dialog id="lb" aria-label="Foto ampliada"><div class="lbw"><img alt=""><p></p></div><button class="lx" aria-label="Cerrar">×</button><button class="lp" aria-label="Anterior">‹</button><button class="ln" aria-label="Siguiente">›</button></dialog>
 <dialog id="bio" aria-labelledby="bnm"><button class="x" id="bx" aria-label="Cerrar">×</button><div id="bc"></div></dialog>
@@ -856,9 +858,14 @@ function vEmb(u){u=String(u).trim();var m;
 function vHTML(v){var x=vEmb(v[0]);if(!x)return"";var cap=v[1]||"Vídeo";
  if(x.t==="file")return '<figure class="vd"><video controls preload="metadata" playsinline src="'+esc(x.src)+'" aria-label="'+esc(cap)+'"></video><figcaption>'+esc(cap)+'</figcaption></figure>';
  return '<figure class="vd"><button type="button" class="vp" data-vt="'+x.t+'" data-vi="'+esc(x.id)+'" data-vc="'+esc(cap)+'" aria-label="Reproducir: '+esc(cap)+'">'+(x.t==="yt"?'<img class="vth" alt="" loading="lazy" referrerpolicy="no-referrer" src="https://i.ytimg.com/vi/'+esc(x.id)+'/maxresdefault.jpg" onerror="this.onerror=null;this.classList.add(\'lo\');this.src=\'https://i.ytimg.com/vi/'+esc(x.id)+'/hqdefault.jpg\'">':'')+'<span></span></button><figcaption>'+esc(cap)+'</figcaption></figure>'}
+(function(){var vz=document.getElementById("vz");if(!vz)return;var bx=vz.querySelector(".vzf"),cp=vz.querySelector("p");
+function shut(){bx.innerHTML="";if(vz.open)vz.close()}
 document.addEventListener("click",function(ev){var b=ev.target.closest(".vp");if(!b)return;var f=document.createElement("iframe"),i=b.getAttribute("data-vi");
  f.src=b.getAttribute("data-vt")==="yt"?"https://www.youtube-nocookie.com/embed/"+i+"?autoplay=1&rel=0":"https://player.vimeo.com/video/"+i+"?autoplay=1";
- f.title=b.getAttribute("data-vc");f.allow="autoplay; fullscreen; picture-in-picture";f.allowFullscreen=true;f.loading="lazy";b.replaceWith(f)});
+ f.title=b.getAttribute("data-vc");f.allow="autoplay; fullscreen; picture-in-picture";f.allowFullscreen=true;
+ bx.innerHTML="";bx.appendChild(f);cp.textContent=b.getAttribute("data-vc")||"";if(!vz.open)vz.showModal()});
+vz.addEventListener("click",function(ev){if(ev.target===vz||ev.target.classList.contains("vzw")||ev.target.classList.contains("vzx"))shut()});
+vz.addEventListener("close",function(){bx.innerHTML=""})})();
 /* Validación de email: formato estricto, errores típicos de dominio y correos desechables */
 var EM_TYPO={"gmial.com":"gmail.com","gmai.com":"gmail.com","gamil.com":"gmail.com","gmail.con":"gmail.com","gmail.co":"gmail.com","gmail.es":"gmail.com","gnail.com":"gmail.com","hotmial.com":"hotmail.com","hotmal.com":"hotmail.com","hotmail.con":"hotmail.com","hotmai.com":"hotmail.com","outlok.com":"outlook.com","outlook.con":"outlook.com","yahooo.com":"yahoo.com","yaho.com":"yahoo.com","yahoo.con":"yahoo.com","iclod.com":"icloud.com","icloud.con":"icloud.com","gmail.comm":"gmail.com"},
 EM_BAD=["mailinator.com","guerrillamail.com","10minutemail.com","yopmail.com","tempmail.com","temp-mail.org","trashmail.com","sharklasers.com","getnada.com","dispostable.com","maildrop.cc","throwawaymail.com","fakeinbox.com","mintemail.com","mohmal.com","emailondeck.com"];
