@@ -844,7 +844,7 @@ I[1].fotos=[["ediciones/ibiza-i/ibiza1-001_C9A0069.jpg","Foto 1 de Ibiza I"],["e
 /* VÍDEOS por edición. Pega aquí los enlaces (YouTube, Vimeo) o la ruta de un archivo .mp4 subido junto a index.html.
    Claves: "Asturias VI","Asturias V","Asturias IV","Asturias III","Asturias II","Asturias I","Ibiza II","Ibiza I","Mini Gran Bartender My Village"
    Ejemplo: "Asturias VI":[["https://youtu.be/XXXXXXXXXXX","Aftermovie"],["final.mp4","Final Flair"]] */
-var VID={"Asturias II":[["https://youtu.be/Dv_kmEPv7zo","Edición II · Espacio Tarumba, Pola de Siero 2021"]],"Asturias I":[["edicion-1-oviedo-2020.mp4","Edición I · Oviedo 2020"]],"Asturias III":[["edicion-3-oviedo-2022.mp4","Edición III · Llagar de Colloto · vídeo promocional"]]};
+var VID={"Asturias IV":[["https://youtube.com/shorts/66YnrE4j1rY","Edición IV"]],"Asturias VI":[["https://youtu.be/Pib1_ELv5zg","Edición VI · Día 1"],["https://youtu.be/gZ9moEp65R0","Edición VI · Día 2"]],"Asturias II":[["https://youtu.be/Dv_kmEPv7zo","Edición II · Espacio Tarumba, Pola de Siero 2021"]],"Asturias I":[["https://youtu.be/ZRFdbmeIUMY","Edición I · Oviedo 2020"]],"Asturias III":[["https://youtu.be/k7JBHN_OF5A","Edición III · Llagar de Colloto"]]};
 [[A,"Asturias"],[I,"Ibiza"],[M,"Mini Gran Bartender"]].forEach(function(g){g[0].forEach(function(e){var k=g[1]+" "+e.n;if(VID[k])e.vid=VID[k]})});
 function vEmb(u){u=String(u).trim();var m;
  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/))return{t:"yt",id:m[1]};
