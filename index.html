@@ -896,7 +896,7 @@ I[1].fotos=[["ediciones/ibiza-i/ibiza1-001_C9A0069.jpg","Foto 1 de Ibiza I"],["e
 /* VÍDEOS por edición. Pega aquí los enlaces (YouTube, Vimeo) o la ruta de un archivo .mp4 subido junto a index.html.
    Claves: "Asturias VI","Asturias V","Asturias IV","Asturias III","Asturias II","Asturias I","Ibiza II","Ibiza I","Mini Gran Bartender My Village"
    Ejemplo: "Asturias VI":[["https://youtu.be/XXXXXXXXXXX","Aftermovie"],["final.mp4","Final Flair"]] */
-var VID={"Mini Gran Bartender My Village":[["https://youtu.be/69XOQicuLoo","Mini Gran Bartender · My Village"]],"Ibiza I":[["https://youtu.be/CN3zlrfJffw","Edición I · Ibiza"]],"Asturias V":[["https://youtu.be/aAiboTUYBro","Edición V"]],"Asturias VI":[["https://youtu.be/Pib1_ELv5zg","Edición VI · Día 1"],["https://youtu.be/gZ9moEp65R0","Edición VI · Día 2"]],"Asturias II":[["https://youtu.be/Dv_kmEPv7zo","Edición II · Espacio Tarumba, Pola de Siero 2021"]],"Asturias I":[["https://youtu.be/ZRFdbmeIUMY","Edición I · Oviedo 2020"]],"Asturias III":[["https://youtu.be/k7JBHN_OF5A","Edición III · Llagar de Colloto"]]};
+var VID={"Mini Gran Bartender My Village":[["https://youtu.be/69XOQicuLoo","Mini Gran Bartender · My Village"]],"Ibiza I":[["https://youtu.be/CN3zlrfJffw","Edición I · Ibiza"]],"Ibiza II":[["https://youtu.be/aPkkexclMFI","Edición II · Ibiza"]],"Asturias V":[["https://youtu.be/aAiboTUYBro","Edición V"]],"Asturias VI":[["https://youtu.be/Pib1_ELv5zg","Edición VI · Día 1"],["https://youtu.be/gZ9moEp65R0","Edición VI · Día 2"]],"Asturias II":[["https://youtu.be/Dv_kmEPv7zo","Edición II · Espacio Tarumba, Pola de Siero 2021"]],"Asturias I":[["https://youtu.be/ZRFdbmeIUMY","Edición I · Oviedo 2020"]],"Asturias III":[["https://youtu.be/k7JBHN_OF5A","Edición III · Llagar de Colloto"]]};
 [[A,"Asturias"],[I,"Ibiza"],[M,"Mini Gran Bartender"]].forEach(function(g){g[0].forEach(function(e){var k=g[1]+" "+e.n;if(VID[k])e.vid=VID[k]})});
 function vEmb(u){u=String(u).trim();var m;
  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/))return{t:"yt",id:m[1]};
@@ -1128,7 +1128,7 @@ bars("sb",eds.filter(function(x){return x.n>0}).map(function(x){return [(x.g==="
 
 /* sección de vídeos */
 var vg=document.getElementById("vg"),any=false;
-eds.slice().reverse().forEach(function(x){if(!(x.e.vid&&x.e.vid.length))return;any=true;var t=document.createElement("h3");t.className="vgt";t.textContent=(x.g==="Mini Gran Bartender"?"Mini Gran Bartender · My Village":x.g+" · edición "+x.e.n)+" · "+(x.e.c||"");var g=document.createElement("div");g.className="vgrid";g.innerHTML=x.e.vid.map(vHTML).join("");vg.appendChild(t);vg.appendChild(g)});
+(function(){var r=eds.slice().reverse(),go={"Asturias":0,"Ibiza":1,"Mini Gran Bartender":2};return r.map(function(x,i){return[x,i]}).sort(function(p,q){return(go[p[0].g]-go[q[0].g])||(p[1]-q[1])}).map(function(p){return p[0]})})().forEach(function(x){if(!(x.e.vid&&x.e.vid.length))return;any=true;var t=document.createElement("h3");t.className="vgt";t.textContent=(x.g==="Mini Gran Bartender"?"Mini Gran Bartender · My Village":x.g+" · edición "+x.e.n)+" · "+(x.e.c||"");var g=document.createElement("div");g.className="vgrid";g.innerHTML=x.e.vid.map(vHTML).join("");vg.appendChild(t);vg.appendChild(g)});
 if(!any)vg.innerHTML='<p class="rv" style="max-width:62ch">Estamos preparando los vídeos de cada edición. ¿Tienes imágenes de alguna? <a href="#f" data-motivo="Otra cosa">Envíanoslas</a>.</p>';
 })();
 (function(){
