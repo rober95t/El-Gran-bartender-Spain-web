@@ -593,7 +593,41 @@ p,li{text-wrap:pretty}
 }
 @media (prefers-reduced-motion:reduce){#mbar{transition:none}}
 </style>
-</head>
+<style id="portada-v">
+/* Fase 3: portada partida con vídeo Clásico | Flair */
+.hero.hasv{min-height:clamp(560px,86vh,900px);display:flex;align-items:center;background:#04161c}
+.hero.hasv>.wrap{position:relative;z-index:2;width:100%}
+.hero.hasv::before,.hero.hasv::after,.hero.hasv .ring{display:none}
+.hsplit{position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:1fr 1fr}
+.hs{position:relative;margin:0;overflow:hidden;background:#04161c}
+.hs video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hs-c video{object-position:55% 50%}.hs-f video{object-position:45% 50%}
+.hs::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,14,18,.55) 0%,rgba(2,14,18,.35) 40%,rgba(2,14,18,.7) 100%),rgba(7,127,148,.18);pointer-events:none}
+.hs-c::after{background:linear-gradient(90deg,rgba(2,14,18,0) 55%,rgba(2,14,18,.55) 100%),linear-gradient(180deg,rgba(2,14,18,.55) 0%,rgba(2,14,18,.35) 40%,rgba(2,14,18,.72) 100%)}
+.hs-f::after{background:linear-gradient(270deg,rgba(2,14,18,0) 55%,rgba(2,14,18,.55) 100%),linear-gradient(180deg,rgba(2,14,18,.55) 0%,rgba(2,14,18,.35) 40%,rgba(2,14,18,.72) 100%)}
+.hs figcaption{position:absolute;z-index:1;bottom:22px;font-weight:800;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(2,14,18,.55);border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 14px}
+.hs-c figcaption{left:22px}.hs-f figcaption{right:22px}
+.hero.hasv h1,.hero.hasv p{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+@media(max-width:720px){
+ .hsplit{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+ .hs-c::after,.hs-f::after{background:linear-gradient(180deg,rgba(2,14,18,.6),rgba(2,14,18,.6))}
+ .hs figcaption{display:none}
+}
+@media(prefers-reduced-motion:reduce){.hs video{display:none}.hs{background-size:cover;background-position:center}.hs-c{background-image:url(portada/clasico.webp)}.hs-f{background-image:url(portada/flair.webp)}}
+</style>
+<script>(function(){var m=matchMedia("(prefers-reduced-motion: reduce)");document.addEventListener("DOMContentLoaded",function(){var v=document.querySelectorAll(".hs video");v.forEach(function(x){if(m.matches){x.pause();x.removeAttribute("autoplay");return}var p=x.play&&x.play();if(p&&p.catch)p.catch(function(){})});if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(m.matches)return;if(e.isIntersecting){var p=e.target.play();if(p&&p.catch)p.catch(function(){})}else e.target.pause()})});v.forEach(function(x){io.observe(x)})}})})()</script>
+<style id="mob-op">@media(max-width:720px){
+.hero.hasv{display:flex;flex-direction:column;align-items:stretch;min-height:0;background:#04161c}
+.hero.hasv .hsplit{position:relative;inset:auto;order:-1;grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:auto;gap:0}
+.hero.hasv .hs{aspect-ratio:16/9}
+.hero.hasv .hs-c::after,.hero.hasv .hs-f::after{background:linear-gradient(180deg,rgba(2,14,18,0) 55%,rgba(2,14,18,.6) 100%)}
+.hero.hasv .hs figcaption{display:block;top:auto;bottom:12px;font-size:.72rem;padding:5px 11px}
+.hero.hasv .hs-c figcaption{left:12px;top:12px;bottom:auto}.hero.hasv .hs-f figcaption{left:auto;right:12px;bottom:12px}
+.hero.hasv .hsplit::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;translate:0 -1.5px;background:#04161c;z-index:2}
+.hero.hasv>.wrap{padding-top:20px;display:flex;flex-direction:column;align-items:center}
+.hero.hasv>.wrap{position:static}.hero.hasv>.wrap>img{position:absolute;top:calc(56.25vw - 13vw);left:50%;translate:-50% 0!important;width:62vw;margin:0}.hero.hasv .hsplit::before{height:26vw;translate:0 -13vw;background:linear-gradient(180deg,rgba(4,22,28,0),rgba(4,22,28,.85) 35%,rgba(4,22,28,.85) 65%,rgba(4,22,28,0))}.hero.hasv .lhint{margin-bottom:10px}
+.hero.hasv .eyebrow{margin:0 0 18px}
+}</style></head>
 <body>
 <div id="dark" aria-hidden="true"></div>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -607,7 +641,11 @@ p,li{text-wrap:pretty}
   </div>
 </header>
 <main id="main" tabindex="-1">
-<section class="hero">
+<section class="hero hasv">
+  <div class="hsplit" aria-hidden="true">
+    <figure class="hs hs-c"><video muted loop playsinline autoplay preload="auto" poster="portada/clasico.webp"><source src="portada/clasico.mp4" type="video/mp4"></video><figcaption>Clásico</figcaption></figure>
+    <figure class="hs hs-f"><video muted loop playsinline autoplay preload="auto" poster="portada/flair.webp"><source src="portada/flair.mp4" type="video/mp4"></video><figcaption>Flair</figcaption></figure>
+  </div>
   <div class="ring" aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow" id="px-e"><i></i>Próxima edición · Ibiza III · 27 y 28 de abril de 2027</p>
