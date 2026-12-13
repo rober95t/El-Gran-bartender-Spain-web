@@ -627,7 +627,22 @@ p,li{text-wrap:pretty}
 .hero.hasv>.wrap{padding-top:20px;display:flex;flex-direction:column;align-items:center}
 .hero.hasv>.wrap{position:static}.hero.hasv>.wrap>img{position:absolute;top:calc(56.25vw - 13vw);left:50%;translate:-50% 0!important;width:62vw;margin:0}.hero.hasv .hsplit::before{height:26vw;translate:0 -13vw;background:linear-gradient(180deg,rgba(4,22,28,0),rgba(4,22,28,.85) 35%,rgba(4,22,28,.85) 65%,rgba(4,22,28,0))}.hero.hasv .lhint{margin-bottom:10px}
 .hero.hasv .eyebrow{margin:0 0 18px}
-}</style></head>
+}</style><style id="album-ed">
+/* Fase 3: ediciones tipo álbum */
+.ed.alb{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.ed.alb .edc{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,var(--teal),#04161c);overflow:hidden}
+.ed.alb .edc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.ed.alb:hover .edc img,.ed.alb:focus-visible .edc img{transform:scale(1.05)}
+.ed.alb .edc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,14,18,0) 45%,rgba(2,14,18,.78) 100%)}
+.ed.alb .edc>b{position:absolute;z-index:1;left:16px;bottom:10px;color:#fff;font-size:2.6rem;line-height:1;letter-spacing:-.04em;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.ed.alb .edc.nf>b{font-size:2.2rem}
+.ed.alb .edb{position:absolute;z-index:1;right:12px;bottom:14px;margin:0;display:flex;gap:6px}
+.ed.alb .edb span{font-size:.8rem;font-weight:700;color:#fff;background:rgba(2,14,18,.6);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 10px}
+.ed.alb .edt{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.ed.alb .edt .more{margin-top:auto;padding-top:12px}
+.ed.alb h3{margin:0 0 4px}
+</style>
+</head>
 <body>
 <div id="dark" aria-hidden="true"></div>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -948,9 +963,11 @@ function gbMerge(){var E;try{E=JSON.parse(localStorage.getItem("gb_ed"))}catch(x
   if(d.vid&&d.vid.length)e.vid=d.vid;if(d.fotosAdd&&d.fotosAdd.length){if(!e._f0)e._f0=e.fotos||[];e.fotos=e._f0.concat(d.fotosAdd)}});
  (E.nuevas||[]).forEach(function(d){var a=G[d.g];if(!a)return;var c=JSON.parse(JSON.stringify(d));c._new=1;var i=-1;a.forEach(function(y,j){if(y._new&&y.n===d.n)i=j});if(i>-1)a.splice(i,1,c);else if(!a.some(function(y){return y.n===d.n}))a.unshift(c)})}
 window.gbMerge=gbMerge;gbMerge();
+if(I[0]&&I[0].n==="II"&&!I[0].cover)I[0].cover=["ediciones/ibiza-ii/portada.webp","Ibiza II","50% 25%"];
 var REG=[];
 function fill(id,a,g){document.getElementById(id).innerHTML=a.map(function(e,i){var k=REG.push(e)-1;e.g=g;
- return '<article class="ed rv" tabindex="0" role="button" data-k="'+k+'" style="--i:'+i+'"><b>'+esc(e.n)+'</b><h3>'+esc(e.c)+' · '+esc(e.v||"")+'</h3>'+(e.f?'<p class="dt">'+esc(e.f)+'</p>':'')+'<dl>'+(e.cl?'<dt>Campeón Clásico</dt><dd>'+esc(e.cl)+'</dd>':'')+(e.fl?'<dt>Campeón Flair</dt><dd>'+esc(e.fl)+'</dd>':'')+'</dl><span class="more">Ver competidores y fotos →</span></article>'}).join("")}
+ var F=e.fotos||[],cv=e.cover||F[0],nv=(e.vid||[]).length,bd=(F.length?'<span>'+F.length+' fotos</span>':'')+(nv?'<span>▶ '+(nv>1?nv+' vídeos':'vídeo')+'</span>':'');
+ return '<article class="ed alb rv" tabindex="0" role="button" data-k="'+k+'" style="--i:'+i+'"><div class="edc'+(cv?'':' nf')+'">'+(cv?'<img src="'+esc(cv[0])+'" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'nf\');this.remove()" style="object-position:'+esc(cv[2]||"50% 30%")+'">':'')+'<b>'+esc(e.n)+'</b>'+(bd?'<p class="edb">'+bd+'</p>':'')+'</div><div class="edt"><h3>'+esc(e.c)+(e.v?' · '+esc(e.v):'')+'</h3>'+(e.f?'<p class="dt">'+esc(e.f)+'</p>':'')+'<dl>'+(e.cl?'<dt>Campeón Clásico</dt><dd>'+esc(e.cl)+'</dd>':'')+(e.fl?'<dt>Campeón Flair</dt><dd>'+esc(e.fl)+'</dd>':'')+'</dl><span class="more">Ver competidores y fotos →</span></div></article>'}).join("")}
 fill("eds1",A,"Asturias");fill("eds2",I,"Ibiza");fill("eds3",M,"Mini Gran Bartender");
 var dlg=document.getElementById("dlg"),dc=document.getElementById("dc");
 function openEd(k){var e=REG[k],h='<h3 id="dtl">Edición '+esc(e.n)+' · '+esc(e.g)+'</h3><p class="dm">'+esc(e.c)+(e.v?' · '+esc(e.v):'')+(e.f?' · '+esc(e.f):'')+'</p><h4>Campeones</h4><dl class="chmp">'+(e.cl?'<dt>Clásico</dt><dd>'+esc(e.cl)+'</dd>':'')+(e.fl?'<dt>Flair</dt><dd>'+esc(e.fl)+'</dd>':'')+'</dl>';
