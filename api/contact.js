@@ -24,7 +24,10 @@ module.exports = async (req, res) => {
     ["Motivo", motivo], ["Nombre", nombre], ["Email", email], ["Teléfono", clip(d.tel, 40)],
     ["Marca", clip(d.marca, 120)], ["Web o Instagram", clip(d.sitio, 160)], ["Interés", clip(d.interes, 80)],
     [clip(d.pregunta, 120) || "Antes", clip(d.antes, 80)], ["Ediciones", clip(d.ediciones, 200)],
-    ["Mensaje", clip(d.mensaje, 2000)],
+    ["Edición", clip(d.edicion, 80)], ["Categoría", clip(d.categoria, 40)], ["Local", clip(d.local, 120)],
+    ["Ciudad y país", clip(d.ciudad, 120)], ["Instagram", clip(d.instagram, 80)],
+    ["Categoría de socio", clip(d.catsocio, 40)], ["Prioridad", clip(d.prioridad, 200)],
+    ["Mensaje", clip(d.mensaje, 5000)],
   ].filter((r) => r[1]);
   const tabla = filas.map((r) => `<tr><td style="padding:4px 12px 4px 0;color:#555"><b>${esc(r[0])}</b></td><td>${esc(r[1]).replace(/\n/g, "<br>")}</td></tr>`).join("");
 
@@ -45,7 +48,18 @@ module.exports = async (req, res) => {
 
     // 2) Respuesta automática a quien escribe
     const primero = esc(nombre.split(" ")[0]);
-    await send({
+    const insc = /^Inscripci/.test(motivo);
+    const prio = /^S[ií]:/.test(clip(d.prioridad, 200));
+    await send(insc ? {
+      from: FROM, to: [email], reply_to: TO,
+      subject: "Hemos recibido tu inscripción · El Gran Bartender",
+      html: `<div style="font:15px/1.6 Arial,sans-serif;max-width:520px">
+        <p>Hola, ${primero}:</p>
+        <p>Hemos recibido tu solicitud de inscripción en <b>${esc(clip(d.edicion, 80) || "la próxima edición")}</b>${d.categoria ? " (categoría " + esc(clip(d.categoria, 40)) + ")" : ""}.</p>
+        ${prio ? "<p>Como ya has competido con nosotros, <b>tienes prioridad</b> a la hora de repartir las plazas: en El Gran Bartender somos una familia y a los de casa los ponemos primero.</p><p>Ahora vamos a revisar" : "<p>En El Gran Bartender somos una familia, y quienes ya han competido con nosotros tienen prioridad a la hora de repartir las plazas. Vamos a revisar"} las plazas disponibles y te responderemos en pocos días: si hay sitio, te enviaremos los datos de pago y las bases; si no, te lo contaremos igual y te tendremos en cuenta para la próxima edición.</p>
+        <p>Si quieres añadir algo, responde a este correo.</p>
+        <p>Un saludo,<br><b>El equipo de El Gran Bartender</b></p></div>`,
+    } : {
       from: FROM, to: [email], reply_to: TO,
       subject: "Hemos recibido tu mensaje · El Gran Bartender",
       html: `<div style="font:15px/1.6 Arial,sans-serif;max-width:520px">
