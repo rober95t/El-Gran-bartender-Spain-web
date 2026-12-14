@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     if (!user || !user.id || !/^[0-9a-f-]{36}$/i.test(user.id)) return res.status(401).json({ ok: false });
 
     // 2) Su ficha (la regla RLS solo deja leer la propia)
-    const rp = await fetch(SB_URL + "/rest/v1/profiles?select=name,num,categoria,qr,st,local,city&id=eq." + user.id, { headers: sb });
+    const rp = await fetch(SB_URL + "/rest/v1/profiles?select=name,num,categoria,qr,st,ver,local,city&id=eq." + user.id, { headers: sb });
     const rows = rp.ok ? await rp.json() : [];
     const p = rows && rows[0];
     if (!p || p.st !== "ok") return res.status(403).json({ ok: false, error: "no-aprobado" });
@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
     const n = (v) => Math.max(0, Math.min(99, parseInt(v, 10) || 0));
     const g = n(st.g), pod = n(st.pod), tit = n(st.tit), tot = Math.max(n(st.tot), g);
     const url = SITE + "/?carnet=" + encodeURIComponent(p.qr);
-    const sec = [{ label: "CATEGORÍA", value: clip(p.categoria || "Socio", 30) }];
+    const sec = [{ label: p.ver ? "✓ CATEGORÍA" : "CATEGORÍA", value: clip(p.categoria || "Socio", 30) }];
     if (tot) sec.push({ label: "COMPETICIONES", value: String(tot) });
     if (pod) sec.push({ label: "PODIOS", value: String(pod) });
     if (tit) sec.push({ label: "TÍTULOS", value: String(tit) });
