@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
     // 2) Respuesta automática a quien escribe
     const primero = esc(nombre.split(" ")[0]);
     const insc = /^Inscripci/.test(motivo);
-    const prio = /^S[ií]/.test(clip(d.prioridad, 200));
+    const prio = /^S[ií]:/.test(clip(d.prioridad, 200));
     await send(insc ? {
       from: FROM, to: [email], reply_to: TO,
       subject: "Hemos recibido tu inscripción · El Gran Bartender",
