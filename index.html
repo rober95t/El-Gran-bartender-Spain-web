@@ -1228,7 +1228,7 @@ function qrMake(u){try{var q=qrcode(0,"M");q.addData(qrUrl(u));q.make();return q
 function qrSvg(u){var q=qrMake(u);return q?q.createSvgTag({cellSize:4,margin:0,scalable:true}):""}
 function histStats(key){var rows=key?hist(key):[],eds={},pod=0,tit=0;rows.forEach(function(r){eds[r.ed]=1;if(!r.q&&r.pos&&r.pos<=3)pod++;if(!r.q&&r.pos===1)tit++});return {rows:rows,g:Object.keys(eds).length,pod:pod,tit:tit}}
 function card(u,pend){var pd=pend||u.st!=="ok";return '<div class="gbc'+(pd?' pd':'')+'" role="img" aria-label="Carnet de socio de '+esc(u.name)+'"><div class="t"><img class="lg" src="'+esc(LOGO)+'" alt=""><span class="no">'+(pd?"":flag(u.bcountry||u.country))+(pd?"PENDIENTE":"SOCIO Nº "+esc(u.num))+'</span></div><div class="mid"><div><div class="nm">'+esc(u.name)+'</div><div class="lc">'+esc(u.local)+(u.city?" · "+esc(u.city):"")+(u.country?", "+esc(u.country):"")+'</div></div>'+(!pd&&u.qr?'<span class="qrc" role="img" aria-label="Código QR para verificar este carnet">'+qrSvg(u)+'</span>':'')+'</div><div class="bt"><div class="lgs">'+chips(u)+'</div><small>'+(pd?"":'<b class="gcat">'+esc(u.categoria||"Socio")+'</b><br>')+(u.ver?"✓ VERIFICADO · ":"")+(u.tipo==="asp"?"ASPIRANTE":"COMPETIDOR")+'</small></div></div>'}
-function pad(n){return("000"+n).slice(-4)}
+function pad(n){return String(n).padStart(3,"0")}
 /* ---- vistas ---- */
 function head(t){return '<div class="cmh"><h3 id="cmt">'+t+'</h3></div>'}
 var nt0="",nt0e=false;function ntc(){var t=nt0;nt0="";return t?'<p class="'+(nt0e?"erp":"okp")+'">'+esc(t)+'</p>':""}
@@ -1361,7 +1361,7 @@ dlg.addEventListener("click",function(ev){var t=ev.target,e;
  if(e=t.closest("[data-tab]")){tab=e.getAttribute("data-tab");render();return}
  if(e=t.closest("[data-sw]")){var w=me();w.tipo="comp";upd(w);render();return}
  if(e=t.closest("[data-del]")){var u=me();u.others.splice(+e.getAttribute("data-del"),1);upd(u);render();return}
- var m={ap:function(u){u.st="ok";var mx=0;users().forEach(function(x){var n=parseInt(String(x.num||"").replace(/\D/g,""),10);if(n>mx)mx=n});u.num="GB-"+pad(mx+1)},rj:function(u){u.st="no"},la:function(u){u.link.st="ok"},lr:function(u){u.link.st="no"}};
+ var m={ap:function(u){u.st="ok";var mx=0;users().forEach(function(x){var n=parseInt(String(x.num||"").replace(/\D/g,""),10);if(n>mx)mx=n});u.num="EGB-"+pad(mx+1)},rj:function(u){u.st="no"},la:function(u){u.link.st="ok"},lr:function(u){u.link.st="no"}};
  for(var k in m){if(e=t.closest("[data-"+k+"]")){var a=users(),x=a.filter(function(z){return z.email===e.getAttribute("data-"+k)})[0];if(x){m[k](x);save(a);aSol=null;render()}return}}});
 dlg.addEventListener("change",function(ev){var t=ev.target;
  if(t.classList&&t.classList.contains("sp")){[].forEach.call(t.form.querySelectorAll("input[name=pw],input[name=pw2]"),function(i){i.type=t.checked?"text":"password"});return}
@@ -1479,7 +1479,7 @@ dlg.addEventListener("submit",function(ev){var f=ev.target,id=f.id;if(!admin||["
   if(fd("name").length<3)return say(f,"Escribe el nombre.");
   if((fd("country")&&!ac_ok(fd("country")))||(fd("bcountry")&&!ac_ok(fd("bcountry"))))return say(f,"Elige los países de la lista.");
   ["name","local","city","country","bcity","bcountry"].forEach(function(k){u[k]=fd(k).toUpperCase()});u.tipo=fd("tipo");u.st=fd("st");u.num=fd("num");u.ntot=fd("ntot")===""?u.ntot:Math.max(0,+fd("ntot")||0);u.ver=f.elements.ver.checked;if(f.elements.categoria)u.categoria=f.elements.categoria.value;
-  if(u.st==="ok"&&!u.num){var mx=0;a.forEach(function(x){var n=parseInt(String(x.num||"").replace(/\D/g,""),10);if(n>mx)mx=n});u.num="GB-"+pad(mx+1)}
+  if(u.st==="ok"&&!u.num){var mx=0;a.forEach(function(x){var n=parseInt(String(x.num||"").replace(/\D/g,""),10);if(n>mx)mx=n});u.num="EGB-"+pad(mx+1)}
   save(a);aMsg="Cambios guardados.";render();return}
  if(id==="fx"){var c={nombre:fd("nombre"),fecha:fd("fecha"),sede:fd("sede"),cuenta:fd("cuenta"),cuota:fd("cuota"),ocultarCuenta:f.elements.oc.checked};sv("gb_cfg",c);applyCfg();aMsg="Guardado. Ya se ve en la web.";render();return}
  if(id==="fe"){var nw=aEd==="new",E=ld("gb_ed",{edits:{},nuevas:[]});E.edits=E.edits||{};E.nuevas=E.nuevas||[];
@@ -1526,7 +1526,7 @@ dlg.addEventListener("input",function(ev){if(!admin||ev.target.id!=="qa")return;
 document.getElementById("cx").onclick=function(){dlg.close()};
 dlg.addEventListener("close",function(){admin=false;if(window.GBX&&GBX.cb)GBX.cb()});
 /* tarjeta de muestra en la portada de la comunidad */
-var pv=document.getElementById("cprev");if(pv)pv.innerHTML=card({tot:12,bcountry:"España",name:"Tu nombre aquí",local:"El bar donde trabajas",city:"Tu ciudad",num:"GB-0000",st:"ok",since:new Date().getFullYear(),others:[]},false).replace('class="gbc"','class="gbc" aria-hidden="true"');
+var pv=document.getElementById("cprev");if(pv)pv.innerHTML=card({tot:12,bcountry:"España",name:"Tu nombre aquí",local:"El bar donde trabajas",city:"Tu ciudad",num:"EGB-001",st:"ok",since:new Date().getFullYear(),others:[]},false).replace('class="gbc"','class="gbc" aria-hidden="true"');
 var ft=document.querySelector(".fb span:last-child");if(ft){var b=document.createElement("button");b.type="button";b.setAttribute("data-cm","admin");b.textContent="Organizadores";ft.appendChild(b)}
 sync();
 })();
