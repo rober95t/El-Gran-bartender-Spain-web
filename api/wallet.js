@@ -30,31 +30,43 @@ module.exports = async (req, res) => {
     if (!p || p.st !== "ok") return res.status(403).json({ ok: false, error: "no-aprobado" });
     if (!p.qr) return res.status(409).json({ ok: false, error: "sin-qr" });
 
-    // 3) Carnet en la cartera
-    const body = {
-      barcodeValue: SITE + "/?carnet=" + encodeURIComponent(p.qr),
+    // 3) Carnet en la cartera (las cifras de historial las calcula la web; la verificación por QR siempre da las reales)
+    let st = {};
+    try { st = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}; } catch (e) { st = {}; }
+    const n = (v) => Math.max(0, Math.min(99, parseInt(v, 10) || 0));
+    const g = n(st.g), pod = n(st.pod), tit = n(st.tit), tot = Math.max(n(st.tot), g);
+    const url = SITE + "/?carnet=" + encodeURIComponent(p.qr);
+    const sec = [{ label: "CATEGORÍA", value: clip(p.categoria || "Socio", 30) }];
+    if (tot) sec.push({ label: "COMPETICIONES", value: String(tot) });
+    if (pod) sec.push({ label: "PODIOS", value: String(pod) });
+    if (tit) sec.push({ label: "TÍTULOS", value: String(tit) });
+    const base = {
+      barcodeValue: url,
       barcodeFormat: "QR",
-      barcodeAltText: clip(p.num, 20),
+      barcodeAltText: "Escanea para verificar",
       logoText: "El Gran Bartender",
       description: "Carnet de socio de El Gran Bartender Spain",
       organizationName: "El Gran Bartender Spain",
-      primaryFields: [{ label: "SOCIO", value: clip(p.name, 60) }],
-      secondaryFields: [
-        { label: "Nº", value: clip(p.num, 20) },
-        { label: "CATEGORÍA", value: clip(p.categoria || "Socio", 30) }
-      ],
+      headerFields: [{ label: "Nº", value: clip(p.num, 20) }],
+      primaryFields: [{ label: tit ? "★ CAMPEÓN · SOCIO" : pod ? "PODIO · SOCIO" : "SOCIO", value: clip(p.name, 60) }],
+      secondaryFields: sec,
       backFields: [
         { label: "Local", value: clip([p.local, p.city].filter(Boolean).join(" · "), 120) },
-        { label: "Verificar carnet", value: SITE + "/?carnet=" + encodeURIComponent(p.qr) }
+        { label: "Historial en El Gran Bartender", value: g + " competiciones · " + pod + " podios · " + tit + " títulos" },
+        { label: "Verificar carnet", value: url }
       ],
-      colorPreset: "green",
       sharingProhibited: true
     };
-    const rw = await fetch("https://api.walletwallet.dev/api/passes", {
+    // Primero con el aspecto propio (plan Pro de WalletWallet); si la cuenta no lo admite, versión sencilla.
+    const pro = Object.assign({}, base, { color: "#06323C", logoURL: SITE + "/favicon.png" });
+    const simple = Object.assign({}, base, { colorPreset: "dark" });
+    const call = (b) => fetch("https://api.walletwallet.dev/api/passes", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + KEY },
-      body: JSON.stringify(body)
+      body: JSON.stringify(b)
     });
+    let rw = await call(pro);
+    if (!rw.ok && rw.status !== 429 && rw.status !== 401) rw = await call(simple);
     const out = await rw.json().catch(() => ({}));
     if (!rw.ok) return res.status(rw.status === 429 ? 429 : 502).json({ ok: false, error: "wallet" });
     return res.status(200).json({ ok: true, url: out.shareUrl || "", google: out.googleSaveUrl || "" });
