@@ -5,9 +5,37 @@
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clip = (t, n) => String(t == null ? "" : t).slice(0, n);
 
+// Seguridad: solo se acepta el formulario enviado desde la propia web
+// (dominio propio o previsualizaciones de Vercel de este proyecto).
+const ORIGEN_OK = (o) => {
+  try {
+    const h = new URL(o).hostname;
+    return h === "elgranbartenderspain.com" || h === "www.elgranbartenderspain.com" ||
+      (/\.vercel\.app$/.test(h) && /bartender/i.test(h));
+  } catch (e) { return false; }
+};
+
+// Límite de envíos por IP (frena bots que usen el formulario para mandar correos en vuestro nombre).
+// Vive en la memoria de cada instancia de Vercel: no es perfecto, pero corta los abusos en ráfaga.
+const VENTANA = 10 * 60 * 1000, MAX_ENVIOS = 5, envios = new Map();
+const demasiados = (ip) => {
+  const ahora = Date.now();
+  const lista = (envios.get(ip) || []).filter((t) => ahora - t < VENTANA);
+  lista.push(ahora);
+  envios.set(ip, lista);
+  if (envios.size > 5000) envios.clear();
+  return lista.length > MAX_ENVIOS;
+};
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
-  const d = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  if (!ORIGEN_OK(String(req.headers.origin || ""))) return res.status(403).json({ ok: false });
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+  if (demasiados(ip)) return res.status(429).json({ ok: false });
+  let d;
+  try { d = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}; }
+  catch (e) { return res.status(400).json({ ok: false }); }
+  if (!d || typeof d !== "object") return res.status(400).json({ ok: false });
   if (d.web) return res.status(200).json({ ok: true }); // trampa anti-spam
 
   const nombre = clip(d.nombre, 120).trim();
