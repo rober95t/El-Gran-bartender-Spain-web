@@ -79,7 +79,7 @@ module.exports = async (req, res) => {
 
   let g;
   let guardOk = true;
-  try { g = await getGuard(email); } catch (e) { guardOk = false; g = null; console.error("login_guard:", e.message); } // si el contador falla, nadie se queda sin entrar
+  try { g = await getGuard(email); } catch (e) { guardOk = false; g = null; console.error("login_guard:", e.message); res.setHeader("x-guard", "read-" + (String(e.message).match(/\d{3}/) || ["err"])[0]); } // si el contador falla, nadie se queda sin entrar
   const now = Date.now();
   if (g && g.locked_until && new Date(g.locked_until).getTime() > now) {
     const day = g.phase >= 2;
@@ -123,7 +123,7 @@ module.exports = async (req, res) => {
     const left = (row.phase === 0 ? FIRST_LIMIT : SECOND_LIMIT) - row.fails;
     out = { status: 400, message: `Email o contraseña incorrectos. Te ${left === 1 ? "queda" : "quedan"} ${left} intento${left === 1 ? "" : "s"} antes de ${row.phase === 0 ? "tener que esperar " + FIRST_WAIT_MIN + " minutos" : "que la cuenta se bloquee " + BLOCK_HOURS + " horas"}.` };
   }
-  await saveGuard(row).catch(() => {});
+  const sv = await saveGuard(row).catch(() => null); if (!sv || !sv.ok) { console.error("login_guard save:", sv && sv.status, sv && (await sv.text()).slice(0, 200)); res.setHeader("x-guard", "save-" + (sv ? sv.status : "err")); }
   if (row.phase === 2) await alertSecurity(email, ip, row.locked_until);
   return res.status(out.status).json({ ok: false, locked: out.status === 429, message: out.message });
 };
