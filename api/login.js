@@ -18,7 +18,8 @@ const admin = (path, opts = {}) => fetch(SB_URL + "/rest/v1/" + path, {
   method: opts.method || "GET",
   headers: {
     apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: "Bearer " + process.env.SUPABASE_SERVICE_ROLE_KEY,
+    // Las claves nuevas (sb_secret_...) solo van en "apikey"; las antiguas (JWT) también en Authorization
+    ...(String(process.env.SUPABASE_SERVICE_ROLE_KEY || "").startsWith("sb_") ? {} : { Authorization: "Bearer " + process.env.SUPABASE_SERVICE_ROLE_KEY }),
     "Content-Type": "application/json",
     Prefer: opts.prefer || "return=minimal",
   },
@@ -27,7 +28,7 @@ const admin = (path, opts = {}) => fetch(SB_URL + "/rest/v1/" + path, {
 
 async function getGuard(email) {
   const r = await admin("login_guard?email=eq." + encodeURIComponent(email) + "&select=*");
-  if (!r.ok) throw new Error("guard read " + r.status);
+  if (!r.ok) throw new Error("guard read " + r.status + " " + (await r.text()).slice(0, 200));
   const rows = await r.json();
   return rows[0] || null;
 }
@@ -77,7 +78,8 @@ module.exports = async (req, res) => {
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
 
   let g;
-  try { g = await getGuard(email); } catch (e) { return res.status(503).json({ ok: false, message: "No se puede conectar con el servidor. Inténtalo de nuevo en un momento." }); }
+  let guardOk = true;
+  try { g = await getGuard(email); } catch (e) { guardOk = false; g = null; console.error("login_guard:", e.message); } // si el contador falla, nadie se queda sin entrar
   const now = Date.now();
   if (g && g.locked_until && new Date(g.locked_until).getTime() > now) {
     const day = g.phase >= 2;
