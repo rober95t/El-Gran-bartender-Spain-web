@@ -10,3 +10,5 @@ create table if not exists public.login_guard (
 -- Solo el servidor (clave secreta) puede leerla o cambiarla: nadie desde la web.
 alter table public.login_guard enable row level security;
 revoke all on public.login_guard from anon, authenticated;
+-- El servidor (clave secreta = service_role) necesita permiso explícito para usarla.
+grant select, insert, update, delete on public.login_guard to service_role;
