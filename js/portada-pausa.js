@@ -1,0 +1,3 @@
+(function(){var b=document.getElementById("hvp");if(!b)return;var en=function(){return(document.documentElement.lang||"").indexOf("en")===0};
+function lab(){var p=window.hvP;b.setAttribute("aria-pressed",p?"true":"false");b.setAttribute("aria-label",p?(en()?"Play the cover videos":"Reproducir los vídeos de la portada"):(en()?"Pause the cover videos":"Pausar los vídeos de la portada"));b.firstChild.textContent=p?"▶":"❚❚"}
+b.addEventListener("click",function(){window.hvP=!window.hvP;document.querySelectorAll(".hs video").forEach(function(v){if(window.hvP)v.pause();else{var r=v.play();if(r&&r.catch)r.catch(function(){})}});lab()});lab()})()
