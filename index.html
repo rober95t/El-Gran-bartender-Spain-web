@@ -617,7 +617,7 @@ p,li{text-wrap:pretty}
 }
 @media(prefers-reduced-motion:reduce){.hs video{display:none}.hs{background-size:cover;background-position:center}.hs-c{background-image:url(portada/clasico.webp)}.hs-f{background-image:url(portada/flair.webp)}}
 </style>
-<script>(function(){var m=matchMedia("(prefers-reduced-motion: reduce)");function go(){var v=document.querySelectorAll(".hs video");v.forEach(function(x){if(m.matches)return;x.querySelectorAll("source[data-src]").forEach(function(s){s.src=s.getAttribute("data-src");s.removeAttribute("data-src")});x.load();if(window.hvP)return;var p=x.play&&x.play();if(p&&p.catch)p.catch(function(){})});if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(m.matches||window.hvP)return;if(e.isIntersecting){var p=e.target.play();if(p&&p.catch)p.catch(function(){})}else e.target.pause()})});v.forEach(function(x){io.observe(x)})}}if(document.readyState==="complete")setTimeout(go,300);else addEventListener("load",function(){setTimeout(go,300)})})()</script>
+<script>(function(){var m=matchMedia("(prefers-reduced-motion: reduce)");document.addEventListener("DOMContentLoaded",function(){var v=document.querySelectorAll(".hs video");v.forEach(function(x){if(m.matches){x.pause();x.removeAttribute("autoplay");return}var p=x.play&&x.play();if(p&&p.catch)p.catch(function(){})});if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(m.matches||window.hvP)return;if(e.isIntersecting){var p=e.target.play();if(p&&p.catch)p.catch(function(){})}else e.target.pause()})});v.forEach(function(x){io.observe(x)})}})})()</script>
 <style id="mob-op">@media(max-width:720px){
 .hero.hasv{display:flex;flex-direction:column;align-items:stretch;min-height:0;background:#04161c}
 .hero.hasv .hsplit{position:relative;inset:auto;order:-1;grid-template-columns:1fr;grid-template-rows:1fr 1fr;height:auto;gap:0}
@@ -670,8 +670,8 @@ section.alt+section.sec,.banda+section.sec{padding-top:clamp(48px,8vw,96px)!impo
 <section class="hero hasv">
   <button type="button" class="hvp" id="hvp" aria-pressed="false" aria-label="Pausar los vídeos de la portada"><span aria-hidden="true">❚❚</span></button>
 <div class="hsplit" aria-hidden="true">
-    <figure class="hs hs-c"><video muted loop playsinline preload="none" poster="portada/clasico.webp"><source data-src="portada/clasico-m.mp4" type="video/mp4" media="(max-width: 720px)"><source data-src="portada/clasico.mp4" type="video/mp4"></video><figcaption>Clásico</figcaption></figure>
-    <figure class="hs hs-f"><video muted loop playsinline preload="none" poster="portada/flair.webp"><source data-src="portada/flair-m.mp4" type="video/mp4" media="(max-width: 720px)"><source data-src="portada/flair.mp4" type="video/mp4"></video><figcaption>Flair</figcaption></figure>
+    <figure class="hs hs-c"><video muted loop playsinline autoplay preload="auto" poster="portada/clasico.webp"><source src="portada/clasico-m.mp4" type="video/mp4" media="(max-width: 720px)"><source src="portada/clasico.mp4" type="video/mp4"></video><figcaption>Clásico</figcaption></figure>
+    <figure class="hs hs-f"><video muted loop playsinline autoplay preload="auto" poster="portada/flair.webp"><source src="portada/flair-m.mp4" type="video/mp4" media="(max-width: 720px)"><source src="portada/flair.mp4" type="video/mp4"></video><figcaption>Flair</figcaption></figure>
   </div>
   <div class="ring" aria-hidden="true"></div>
   <div class="wrap">
