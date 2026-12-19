@@ -21,7 +21,22 @@ vm.createContext(ctx);
 vm.runInContext(app.slice(start, end) + ";this.A=A;this.I=I;this.M=M;", ctx);
 
 // 2. Próxima edición: el evento del ld+json de la portada.
-const html = read("index.html");
+let html = read("index.html");
+
+// 1b. Preguntas frecuentes para Google (FAQPage): salen de la sección #faq de la portada y se escriben
+// en el bloque <script id="ld-faq"> de index.html, para que siempre digan lo mismo que la página.
+const quitaEtiquetas = (t) => t.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+function faqLd(tr = (x) => x) {
+  const sec = ((html.match(/<section[^>]*id="faq"[\s\S]*?<\/section>/) || [""])[0]).replace(/(<span id="faq-np">)[^<]*/, "$1" + CF.paises);
+  const items = [...sec.matchAll(/<details><summary>([\s\S]*?)<\/summary><p[^>]*>([\s\S]*?)<\/p><\/details>/g)];
+  if (!items.length) throw new Error("No encuentro las preguntas frecuentes en index.html");
+  // Las partes de una respuesta (texto y enlaces) se traducen por separado, como hace js/en.js en la página.
+  const texto = (h) => h.split(/(<[^>]+>)/).map((x) => (x.startsWith("<") ? "" : tr(x.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")))).join("").replace(/\s+/g, " ").trim();
+  return JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map(([, q, a]) => ({
+    "@type": "Question", name: texto(q), acceptedAnswer: { "@type": "Answer", text: texto(a) },
+  })) }).replace(/</g, "\\u003c");
+}
+
 const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const next = ld["@graph"].find((x) => x["@type"] === "Event");
 
@@ -143,6 +158,7 @@ function pagina(p) {
 <meta name="description" content="${esc(descripcion(p))}">
 <link rel="canonical" href="${url}">
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="El Gran Bartender Spain">
@@ -207,6 +223,9 @@ function cifras() {
   return r;
 }
 const CF = cifras();
+const nuevoHtml = html.replace(/(<script type="application\/ld\+json" id="ld-faq">)[\s\S]*?(<\/script>)/, (m, a, b) => a + faqLd() + b);
+if (nuevoHtml === html && !html.includes('id="ld-faq">' + faqLd())) throw new Error("No encuentro el bloque ld-faq en index.html");
+if (nuevoHtml !== html) { fs.writeFileSync(path.join(ROOT, "index.html"), nuevoHtml); html = nuevoHtml; }
 const SB = (app.match(/var SB_URL="([^"]+)",SB_KEY="([^"]+)"/) || []).slice(1);
 const proxFecha = fechaLarga(pages[0]);
 const proxCuota = next.offers?.price ? `${String(next.offers.price).replace(".", ",")} € (IVA incl.)` : "";
@@ -305,6 +324,7 @@ function cabeza({ lang, url, alt, titulo, desc, og, ld: datos }) {
 <link rel="alternate" hreflang="en" href="${SITE}${alt.en}">
 <link rel="alternate" hreflang="x-default" href="${SITE}${alt.es}">
 <link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="${T[lang].locale}">
 <meta property="og:site_name" content="El Gran Bartender Spain">
@@ -453,7 +473,8 @@ function portadaEn() {
     .replace('<meta property="og:locale" content="es_ES">', '<meta property="og:locale" content="en_GB">')
     .replace(`<meta property="og:url" content="${SITE}/">`, `<meta property="og:url" content="${SITE}/en/">`)
     .replace(`<link rel="canonical" href="${SITE}/">`, `<link rel="canonical" href="${SITE}/en/">`)
-    .replace("<head>", '<head>\n<script>window.GB_LANG="en"</script>');
+    .replace("<head>", '<head>\n<script>window.GB_LANG="en"</script>')
+    .replace(/(<script type="application\/ld\+json" id="ld-faq">)[\s\S]*?(<\/script>)/, (m, a, b) => a + faqLd(tr) + b);
   if (!c2.includes(`${SITE}/en/">`) || !c2.includes('lang="en"')) throw new Error("No he podido preparar la cabecera de /en/");
   return c2 + cuerpo;
 }
