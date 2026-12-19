@@ -1,13 +1,50 @@
 // Función de Vercel: recibe el formulario de la web, te avisa por email
 // y manda una respuesta automática a quien lo envía. Usa Resend (resend.com).
 // Variables de entorno en Vercel: RESEND_API_KEY, CONTACT_TO, CONTACT_FROM
+// Límite anti-spam (Seguridad, 19/12/2026): máximo 5 envíos por hora desde la misma conexión
+// y 3 por hora hacia el mismo email. Usa la tabla contact_guard (supabase/seguridad_19dic.sql)
+// con SUPABASE_SERVICE_ROLE_KEY. Si la tabla o la clave faltan, el formulario sigue funcionando sin límite.
+const crypto = require("crypto");
+const SB_URL = process.env.SUPABASE_URL || "https://qnnfoorueekyjvvsuwwy.supabase.co";
+const LIMITS = { ip: 5, to: 3 }, WINDOW_MS = 60 * 60 * 1000;
+const hash = (t) => crypto.createHash("sha256").update("egb-contact:" + t).digest("hex");
+const guardFetch = (path, opts = {}) => {
+  const K = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return fetch(SB_URL + "/rest/v1/" + path, {
+    method: opts.method || "GET",
+    headers: {
+      apikey: K, ...(String(K || "").startsWith("sb_") ? {} : { Authorization: "Bearer " + K }),
+      "Content-Type": "application/json", Prefer: opts.prefer || "return=minimal",
+    },
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+};
+// Devuelve true si se puede enviar; cuenta el envío. Ante cualquier fallo, deja pasar.
+async function allowed(kind, value) {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !value) return true;
+  try {
+    const key = kind + ":" + hash(value), now = Date.now();
+    const r = await guardFetch("contact_guard?key=eq." + key + "&select=count,window_start");
+    if (!r.ok) return true;
+    const row = (await r.json())[0];
+    const fresh = !row || now - new Date(row.window_start).getTime() > WINDOW_MS;
+    const count = fresh ? 1 : row.count + 1;
+    if (!fresh && row.count >= LIMITS[kind]) return false;
+    await guardFetch("contact_guard?on_conflict=key", {
+      method: "POST", prefer: "resolution=merge-duplicates,return=minimal",
+      body: { key, count, window_start: fresh ? new Date(now).toISOString() : row.window_start },
+    });
+    return true;
+  } catch (e) { return true; }
+}
 
 const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const clip = (t, n) => String(t == null ? "" : t).slice(0, n);
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).json({ ok: false });
-  const d = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
+  let d = req.body || {};
+  if (typeof d === "string") { try { d = JSON.parse(d || "{}"); } catch (e) { return res.status(400).json({ ok: false }); } }
   if (d.web) return res.status(200).json({ ok: true }); // trampa anti-spam
 
   const nombre = clip(d.nombre, 120).trim();
@@ -18,6 +55,11 @@ module.exports = async (req, res) => {
   const TO = process.env.CONTACT_TO || "elgranbartenderspain@gmail.com";
   const FROM = process.env.CONTACT_FROM || "El Gran Bartender <onboarding@resend.dev>";
   if (!KEY) return res.status(500).json({ ok: false });
+
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+  if (!(await allowed("ip", ip)) || !(await allowed("to", email.toLowerCase()))) {
+    return res.status(429).json({ ok: false, message: "Has enviado varios mensajes seguidos. Espera un rato o escríbenos a elgranbartenderspain@gmail.com." });
+  }
 
   const motivo = clip(d.motivo, 60);
   const filas = [

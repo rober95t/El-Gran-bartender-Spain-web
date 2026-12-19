@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
     if (!user || !user.id || !/^[0-9a-f-]{36}$/i.test(user.id)) return res.status(401).json({ ok: false });
 
     // 2) Su ficha (la regla RLS solo deja leer la propia)
-    const rp = await fetch(SB_URL + "/rest/v1/profiles?select=name,num,categoria,qr,st,ver,local,city&id=eq." + user.id, { headers: sb });
+    const rp = await fetch(SB_URL + "/rest/v1/profiles?select=name,num,categoria,qr,st,ver,local,city,link,ntot&id=eq." + user.id, { headers: sb });
     const rows = rp.ok ? await rp.json() : [];
     const p = rows && rows[0];
     if (!p || p.st !== "ok") return res.status(403).json({ ok: false, error: "no-aprobado" });
@@ -34,7 +34,15 @@ module.exports = async (req, res) => {
     let st = {};
     try { st = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {}; } catch (e) { st = {}; }
     const n = (v) => Math.max(0, Math.min(99, parseInt(v, 10) || 0));
-    const g = n(st.g), pod = n(st.pod), tit = n(st.tit), tot = Math.max(n(st.tot), g);
+    // Seguridad (19/12/2026): las cifras vienen del navegador, así que solo se aceptan podios y títulos
+    // si la organización ha aprobado el enlace del socio con su nombre en las clasificaciones, y nunca
+    // más títulos que podios ni más podios que competiciones. El QR de verificación siempre da las reales.
+    let link = p.link; if (typeof link === "string") { try { link = JSON.parse(link); } catch (e) { link = null; } }
+    const linked = !!(link && link.st === "ok");
+    const g = linked ? n(st.g) : 0;
+    const pod = linked ? Math.min(n(st.pod), g) : 0;
+    const tit = linked ? Math.min(n(st.tit), pod) : 0;
+    const tot = Math.max(Math.min(n(st.tot), Math.max(n(p.ntot), g)), g);
     const url = SITE + "/?carnet=" + encodeURIComponent(p.qr);
     const sec = [{ label: p.ver ? "✓ CATEGORÍA" : "CATEGORÍA", value: clip(p.categoria || "Socio", 30) }];
     if (tot) sec.push({ label: "COMPETICIONES", value: String(tot) });
