@@ -2,19 +2,22 @@
 //
 // Cómo funciona:
 // - La contraseña NO está en este código (el repositorio es público).
-//   Se guarda en Vercel como variable de entorno SITE_PASSWORD.
-// - Si SITE_PASSWORD no existe o está vacía, la web se ve normal (sin bloqueo).
-// - Si existe, cualquier visita ve primero una pantalla para escribir la contraseña.
+//   Solo se guarda una "huella" (LOCK_HASH) de la que no se puede sacar la contraseña.
+// - Cualquier visita ve primero una pantalla para escribir la contraseña.
 //   Al acertar, el navegador guarda una cookie durante 30 días.
-// - Para quitar el bloqueo: borrar SITE_PASSWORD en Vercel y volver a desplegar.
-// - Para cambiar la contraseña: cambiar SITE_PASSWORD y volver a desplegar
-//   (todas las sesiones anteriores dejan de valer).
+// - Para quitar el bloqueo: poner LOCK_HASH = '' (o borrar este archivo).
+// - Para cambiar la contraseña: calcular la huella nueva:
+//     C = sha256('egb-cookie:' + contraseña)   (en hexadecimal)
+//     LOCK_HASH = sha256(C)                    (en hexadecimal)
+//   Todas las sesiones anteriores dejan de valer.
+// - Opcional: si en Vercel existe la variable SITE_PASSWORD, manda ella.
 
 export const config = {
   // Todo pasa por aquí menos los archivos que necesita la propia pantalla de contraseña.
   matcher: ['/((?!fonts/|logo-portada\\.svg|favicon\\.png).*)'],
 };
 
+const LOCK_HASH = 'cfc19ceed026bdfd4e2dcf353582d1b59df444ea1333ba9c25db4abce07c3e17';
 const COOKIE = 'egb_acceso';
 const LOGIN_PATH = '/__acceso';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 días
@@ -99,16 +102,17 @@ function htmlResponse(body, status) {
 }
 
 export default async function middleware(request) {
-  const password = process.env.SITE_PASSWORD;
-  if (!password) return; // Sin contraseña configurada: web abierta.
+  const envPassword = process.env.SITE_PASSWORD;
+  const lock = envPassword ? await sha256(await sha256('egb-cookie:' + envPassword)) : LOCK_HASH;
+  if (!lock) return; // Sin bloqueo: web abierta.
 
   const url = new URL(request.url);
-  const token = await sha256('egb:' + password);
 
   if (url.pathname === LOGIN_PATH && request.method === 'POST') {
     const form = await request.formData();
     const next = safeNext(form.get('next'));
-    if (form.get('password') === password) {
+    const token = await sha256('egb-cookie:' + String(form.get('password') || ''));
+    if ((await sha256(token)) === lock) {
       return new Response(null, {
         status: 303,
         headers: {
@@ -121,7 +125,8 @@ export default async function middleware(request) {
     return htmlResponse(page(next, true), 401);
   }
 
-  if (readCookie(request, COOKIE) === token) return; // Ya ha entrado: web normal.
+  const cookie = readCookie(request, COOKIE);
+  if (cookie && (await sha256(cookie)) === lock) return; // Ya ha entrado: web normal.
 
   return htmlResponse(page(url.pathname === LOGIN_PATH ? '/' : url.pathname + url.search, false), 401);
 }
