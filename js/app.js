@@ -309,8 +309,8 @@ function api(p,o){return fresh().then(function(){return rawf(p,o)})}
 function setCache(rows){CACHE=(rows||[]).map(function(r){var u=Object.assign({},r);delete u.created_at;return u});SNAP={};CACHE.forEach(function(u){SNAP[u.id]=JSON.stringify(u)})}
 function users(){return CACHE}
 function failSave(e){var m="No se han podido guardar los cambios en el servidor."+(e&&(e.status===401||e.status===403)?" Tu sesión ha caducado: vuelve a entrar.":" Comprueba tu conexión e inténtalo de nuevo.");var d=document.getElementById("neterr");if(!d){d=document.createElement("p");d.id="neterr";d.className="erp";d.setAttribute("role","alert");var c=document.getElementById("cc");if(c)c.insertBefore(d,c.firstChild)}d.textContent=m}
-function save(a){var old=CACHE;CACHE=a;a.forEach(function(u){var s2=JSON.stringify(u);if(SNAP[u.id]===s2)return;SNAP[u.id]=s2;var p={};COLS.forEach(function(k){if(u[k]!==undefined)p[k]=u[k]});api("/rest/v1/profiles?id=eq."+u.id,{method:"PATCH",body:p,prefer:"return=minimal"}).catch(failSave)});
- old.forEach(function(u){if(!a.some(function(x){return x.id===u.id})){delete SNAP[u.id];api("/rest/v1/rpc/admin_delete_user",{method:"POST",body:{uid:u.id}}).catch(failSave)}});return true}
+function save(a){var old=CACHE,P=[];CACHE=a;a.forEach(function(u){var s2=JSON.stringify(u);if(SNAP[u.id]===s2)return;SNAP[u.id]=s2;var p={};COLS.forEach(function(k){if(u[k]!==undefined)p[k]=u[k]});P.push(api("/rest/v1/profiles?id=eq."+u.id,{method:"PATCH",body:p,prefer:"return=minimal"}).catch(failSave))});
+ old.forEach(function(u){if(!a.some(function(x){return x.id===u.id})){delete SNAP[u.id];P.push(api("/rest/v1/rpc/admin_delete_user",{method:"POST",body:{uid:u.id}}).catch(failSave))}});return Promise.all(P)}
 function me(){return AUTH?CACHE.filter(function(u){return u.id===AUTH.uid})[0]||null:null}
 function loadMine(){return api("/rest/v1/profiles?id=eq."+AUTH.uid+"&select=*").then(setCache)}
 function loadAll(){return api("/rest/v1/profiles?select=*&order=created_at.asc").then(setCache)}
@@ -460,7 +460,7 @@ window.GBX={me:me,api:function(p,o){return api(p,o)},fichaOk:fichaOk,logged:func
  function bad(m){show('<h3 id="vqt">Verificación de carnet</h3><p class="no2">✗ Carnet no válido</p><p>'+m+'</p>')}
  show('<h3 id="vqt">Verificación de carnet</h3><p>Comprobando carnet…</p>');
  if(!/^[A-Za-z0-9]{8,40}$/.test(t)){bad("Este código no es correcto. Pídele al socio que te enseñe su carnet de nuevo.");return}
- rawf("/rest/v1/rpc/verificar_carnet",{method:"POST",anon:1,body:{t:t}}).then(function(r){
+ rawf("/rest/v1/rpc/verificar_carnet_seguro",{method:"POST",anon:1,body:{t:t}}).then(function(r){
   if(!r){bad("No hemos encontrado este carnet, o el socio ya no está de alta. Si crees que es un error, escribe a "+esc(CONTACT.email)+".");return}
   var u={ntot:r.ntot,eds:r.eds||[],others:r.others||[],link:r.link?{st:"ok",key:r.link}:null},hs=histStats(r.link),T=tot(u);
   var rows='<dt>Socio</dt><dd>'+esc(r.nombre)+'</dd><dt>Nº de socio</dt><dd>'+esc(r.num)+'</dd><dt>Categoría</dt><dd>'+esc(r.categoria||"Socio")+'</dd>'+
@@ -483,8 +483,8 @@ dlg.addEventListener("click",function(ev){var t=ev.target,e;
  if(e=t.closest("[data-tab]")){tab=e.getAttribute("data-tab");render();return}
  if(e=t.closest("[data-sw]")){var w=me();w.tipo="comp";upd(w);render();return}
  if(e=t.closest("[data-del]")){var u=me();u.others.splice(+e.getAttribute("data-del"),1);upd(u);render();return}
- var m={ap:function(u){u.st="ok";var mx=0;users().forEach(function(x){var n=parseInt(String(x.num||"").replace(/\D/g,""),10);if(n>mx)mx=n});u.num="EGB-"+pad(mx+1)},rj:function(u){u.st="no"},la:function(u){u.link.st="ok"},lr:function(u){u.link.st="no"}};
- for(var k in m){if(e=t.closest("[data-"+k+"]")){var a=users(),x=a.filter(function(z){return z.email===e.getAttribute("data-"+k)})[0];if(x){m[k](x);save(a);aSol=null;render()}return}}});
+ var m={ap:function(u){u.st="ok"/* el número de socio lo pone la base de datos */},rj:function(u){u.st="no"},la:function(u){u.link.st="ok"},lr:function(u){u.link.st="no"}};
+ for(var k in m){if(e=t.closest("[data-"+k+"]")){var a=users(),x=a.filter(function(z){return z.email===e.getAttribute("data-"+k)})[0];if(x){m[k](x);var g=save(a);aSol=null;render();if(k==="ap")g.then(loadAll).then(render).catch(failSave)}return}}});
 dlg.addEventListener("change",function(ev){var t=ev.target;
  if(t.classList&&t.classList.contains("sp")){[].forEach.call(t.form.querySelectorAll("input[name=pw],input[name=pw2]"),function(i){i.type=t.checked?"text":"password"});return}
  if(t.name==="tipo"){var r=document.getElementById("rw");if(r)r.hidden=t.value!=="comp"}});
@@ -601,8 +601,7 @@ dlg.addEventListener("submit",function(ev){var f=ev.target,id=f.id;if(!admin||["
   if(fd("name").length<3)return say(f,"Escribe el nombre.");
   if((fd("country")&&!ac_ok(fd("country")))||(fd("bcountry")&&!ac_ok(fd("bcountry"))))return say(f,"Elige los países de la lista.");
   ["name","local","city","country","bcity","bcountry"].forEach(function(k){u[k]=fd(k).toUpperCase()});u.tipo=fd("tipo");u.st=fd("st");u.num=fd("num");u.ntot=fd("ntot")===""?u.ntot:Math.max(0,+fd("ntot")||0);u.ver=f.elements.ver.checked;if(f.elements.categoria)u.categoria=f.elements.categoria.value;
-  if(u.st==="ok"&&!u.num){var mx=0;a.forEach(function(x){var n=parseInt(String(x.num||"").replace(/\D/g,""),10);if(n>mx)mx=n});u.num="EGB-"+pad(mx+1)}
-  save(a);aMsg="Cambios guardados.";render();return}
+  var g=save(a);aMsg="Cambios guardados.";render();if(u.st==="ok"&&!u.num)g.then(loadAll).then(render).catch(failSave);return}
  if(id==="fx"){var c={nombre:fd("nombre"),fecha:fd("fecha"),sede:fd("sede"),cuenta:fd("cuenta"),cuota:fd("cuota"),ocultarCuenta:f.elements.oc.checked};sv("gb_cfg",c);applyCfg();aMsg="Guardado solo en este navegador (vista previa). Para que lo vea todo el mundo hay que publicarlo en la web.";render();return}
  if(id==="fe"){var nw=aEd==="new",E=ld("gb_ed",{edits:{},nuevas:[]});E.edits=E.edits||{};E.nuevas=E.nuevas||[];
   var d={c:fd("c"),v:fd("v"),f:fd("f"),cl:fd("cl"),fl:fd("fl"),tF:fd("tF"),comp:lines(f.elements.comp.value),compF:lines(f.elements.compF.value),compQ:lines(f.elements.compQ.value),vid:lines(f.elements.vid.value).map(function(l){var p=l.split("|");return[p[0].trim(),(p[1]||"").trim()]}).filter(function(v){return vEmb(v[0])})};
