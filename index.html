@@ -679,7 +679,7 @@ section.alt+section.sec,.banda+section.sec{padding-top:clamp(48px,8vw,96px)!impo
     <img src="logo-portada.svg" fetchpriority="high" alt="El Gran Bartender" width="363" height="152">
     <h1><span class="w"><i style="--d:0">Clásico</i></span> <span class="w"><i style="--d:1">y</i></span> <span class="w"><i style="--d:2">Flair,</i></span><br><span class="w"><i style="--d:3">detrás</i></span> <span class="w"><i style="--d:4">de</i></span> <span class="w"><i style="--d:5">la</i></span> <span class="w"><i style="--d:6">misma</i></span> <span class="w"><i style="--d:7">barra.</i></span></h1>
     <p>El Gran Bartender es una competición de coctelería con dos categorías. Aquí tienes qué es y quién ha ganado en cada edición.</p>
-    <div class="hcta"><a class="btn" href="#inscripcion">Soy bartender</a><a class="btn o" id="hmarca" href="#para-marcas">Soy una marca</a><a class="btn o" href="#ediciones">Ver ediciones</a></div>
+    <div class="hcta"><a class="btn" href="#inscripcion">Soy bartender</a><a class="btn o" id="hmarca" href="/marcas/">Soy una marca</a><a class="btn o" href="#ediciones">Ver ediciones</a></div>
   </div>
 </section>
 <script>(function(){var im=document.querySelector(".hero>.wrap>img");if(!im)return;var H=document.documentElement,ov=document.getElementById("dark");if(!ov){ov=document.createElement("div");ov.id="dark";ov.setAttribute("aria-hidden","true");document.body.appendChild(ov)}
@@ -857,9 +857,8 @@ pos();ui(H.classList.contains("off"))})()</script>
     <div id="st" role="status" aria-live="polite"></div>
   </form>
 </div></section>
-<script>(function(){var P=document.getElementById("para-marcas"),B=document.getElementById("hmarca");if(!P)return;
+<script>(function(){var P=document.getElementById("para-marcas");if(!P)return;
 function ver(ir){if(P.hidden){P.hidden=false}if(ir)setTimeout(function(){P.scrollIntoView({behavior:"smooth",block:"start"})},60)}
-if(B)B.addEventListener("click",function(e){e.preventDefault();ver(true);try{history.replaceState(null,"","#para-marcas")}catch(x){}});
 function h(){if(location.hash==="#para-marcas")ver(false)}h();addEventListener("hashchange",h)})()</script>
 </main>
 <dialog id="cm" aria-labelledby="cmt"><button class="x" id="cx" aria-label="Cerrar">×</button><div id="cc"></div></dialog>
@@ -875,7 +874,7 @@ function h(){if(location.hash==="#para-marcas")ver(false)}h();addEventListener("
   <div class="fcta"><h3>Compite, colabora o ven a verlo.</h3><div><a class="fbt p" href="#comunidad" data-cm="open">Soy bartender · mi carnet</a><a class="fbt" href="#contacto" data-motivo="Soy una marca">Soy una marca</a></div></div>
   <div class="fg">
     <div><img src="logo.png" width="363" height="152" alt="El Gran Bartender"><p>Competición de coctelería con categorías Clásico y Flair. Una barra, dos formas de entender la coctelería.</p></div>
-    <div><h4>El evento</h4><ul><li><a href="#proxima">Próxima edición</a></li><li><a href="#ediciones">Ediciones y campeones</a></li><li><a href="#mundo">Mapa de bartenders</a></li><li><a href="#cifras">Cifras</a></li><li><a href="#videos">Vídeos</a></li><li><a href="#marcas">Marcas</a></li><li><a href="#faq">Preguntas frecuentes</a></li></ul></div>
+    <div><h4>El evento</h4><ul><li><a href="#proxima">Próxima edición</a></li><li><a href="#ediciones">Ediciones y campeones</a></li><li><a href="#mundo">Mapa de bartenders</a></li><li><a href="#cifras">Cifras</a></li><li><a href="#videos">Vídeos</a></li><li><a href="#marcas">Marcas</a></li><li><a href="/inscripcion/">Inscripción</a></li><li><a href="/marcas/">Para marcas</a></li><li><a href="#faq">Preguntas frecuentes</a></li></ul></div>
     <div><h4>Participa</h4><ul><li><a href="#comunidad" data-cm="open">Soy bartender · mi carnet</a></li><li><a href="#contacto" data-motivo="Soy una marca">Soy una marca</a></li><li><a href="#contacto" data-motivo="Prensa">Prensa</a></li></ul></div>
     <div><h4>Hablemos</h4><ul id="ftc"></ul></div>
   </div>
