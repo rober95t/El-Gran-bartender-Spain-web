@@ -69,6 +69,7 @@ module.exports = async (req, res) => {
     ["Edición", clip(d.edicion, 80)], ["Categoría", clip(d.categoria, 40)], ["Local", clip(d.local, 120)],
     ["Ciudad y país", clip(d.ciudad, 120)], ["Instagram", clip(d.instagram, 80)],
     ["Categoría de socio", clip(d.catsocio, 40)], ["Prioridad", clip(d.prioridad, 200)],
+    ["Idioma", d.idioma === "en" ? "Inglés (escribió desde la web en inglés)" : ""],
     ["Mensaje", clip(d.mensaje, 5000)],
   ].filter((r) => r[1]);
   const tabla = filas.map((r) => `<tr><td style="padding:4px 12px 4px 0;color:#555"><b>${esc(r[0])}</b></td><td>${esc(r[1]).replace(/\n/g, "<br>")}</td></tr>`).join("");
@@ -101,6 +102,14 @@ module.exports = async (req, res) => {
         ${prio ? "<p>Como ya has competido con nosotros, <b>tienes prioridad</b> a la hora de repartir las plazas: en El Gran Bartender somos una familia y a los de casa los ponemos primero.</p><p>Ahora vamos a revisar" : "<p>En El Gran Bartender somos una familia, y quienes ya han competido con nosotros tienen prioridad a la hora de repartir las plazas. Vamos a revisar"} las plazas disponibles y te responderemos en pocos días: si hay sitio, te enviaremos los datos de pago y las bases; si no, te lo contaremos igual y te tendremos en cuenta para la próxima edición.</p>
         <p>Si quieres añadir algo, responde a este correo.</p>
         <p>Un saludo,<br><b>El equipo de El Gran Bartender</b></p></div>`,
+    } : d.idioma === "en" ? {
+      from: FROM, to: [email], reply_to: TO,
+      subject: "We have received your message · El Gran Bartender",
+      html: `<div style="font:15px/1.6 Arial,sans-serif;max-width:520px">
+        <p>Hi ${primero},</p>
+        <p>Thank you for writing to <b>El Gran Bartender Spain</b>. We have received your message and someone from the team will reply by email as soon as possible.</p>
+        <p>If you want to add anything, just reply to this email.</p>
+        <p>Best regards,<br><b>The El Gran Bartender team</b></p></div>`,
     } : {
       from: FROM, to: [email], reply_to: TO,
       subject: "Hemos recibido tu mensaje · El Gran Bartender",

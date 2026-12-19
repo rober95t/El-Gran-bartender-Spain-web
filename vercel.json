@@ -47,5 +47,11 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/en/:path+",
+      "destination": "/:path+"
+    }
   ]
 }
