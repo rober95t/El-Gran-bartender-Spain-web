@@ -33,7 +33,7 @@ Hay dos auditorías de diciembre de 2026 (una de 16 ideas y otra de un amigo, co
 
 1. ✅ **Reglas de Supabase** (RLS + triggers, 19/12), precio (72,60 €) y región. ⏳ Falta: **textos legales** (los revisa un profesional) y canal único de inscripción.
 2. ✅ **Quitar lo que engaña** (PR 20 y 21, 19/12): aviso de «versión de prueba», copia de mensajes en el navegador, panel que decía «ya se ve en la web», inscripción que salía «recibida» sin guardarse. ⏳ Falta: que el panel guarde de verdad en la base de datos.
-3. **Blindaje.** ✅ CSP, límite anti-spam, portero de contraseñas, SPF y DMARC. ⏳ Falta: sesión en cookie en lugar de `localStorage`, CSP sin `unsafe-inline`, validación en servidor y número de socio asignado por la base de datos.
+3. **Blindaje.** ✅ CSP, límite anti-spam, portero de contraseñas, SPF y DMARC. ⏳ En marcha: número de socio por la base de datos y límite de intentos del QR (`supabase/blindaje_socios_19dic.sql`). Falta: sesión en cookie en lugar de `localStorage`, CSP sin `unsafe-inline` y validación en servidor.
 4. ⏳ Páginas reales por edición (PR de páginas de edición, en revisión) y por sección; inglés en `/en/` con `hreflang`.
 5. Velocidad: vídeos, reparto del código, caché e imágenes.
 6. Orden del código y accesibilidad.
