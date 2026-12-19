@@ -14,7 +14,7 @@
 
 export const config = {
   // Todo pasa por aquí menos los archivos que necesita la propia pantalla de contraseña.
-  matcher: ['/((?!fonts/|logo-portada\\.svg|favicon\\.png).*)'],
+  matcher: ['/((?!fonts/|logo-portada\\.svg|favicon\\.png|apple-touch-icon\\.png|manifest\\.webmanifest).*)'],
 };
 
 // La contraseña vive solo en Vercel (variable SITE_PASSWORD). Sin esa variable, la web queda abierta.

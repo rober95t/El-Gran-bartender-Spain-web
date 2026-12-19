@@ -4,8 +4,11 @@
 <script>window.GB_LANG="en"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>El Gran Bartender Spain</title>
+<title>El Gran Bartender Spain · Classic and Flair cocktail competition · Ibiza 2027</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#06323C">
 <meta name="description" content="El Gran Bartender Spain: cocktail competition with Classic and Flair categories. Next edition in Ibiza (April 27–28, 2027), editions, champions, bartender map and contact.">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
@@ -50,7 +53,7 @@ nav a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:10
 nav a:hover::after{transform:scaleX(1)}
 .w:has(>i:empty){display:none}
 .lgb{font:inherit;font-weight:800;font-size:.82rem;letter-spacing:.08em;background:none;border:1.5px solid var(--line,#ccc);color:var(--ink);border-radius:99px;padding:6px 12px;cursor:pointer;margin-left:14px;transition:background .2s,color .2s,border-color .2s}.lgb:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}@media (max-width:1240px){.lgb{margin-left:auto;margin-right:10px}}
-.burger{display:none;font:inherit;font-size:1.4rem;background:none;border:0;color:var(--ink);cursor:pointer}
+.burger{display:none;font:inherit;background:none;border:0;color:var(--ink);cursor:pointer;min-width:44px;min-height:44px;padding:10px}.burger svg{display:block}
 @media (max-width:1240px){.burger{display:block}nav{position:absolute;top:100%;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);display:none;flex-direction:column;padding:8px clamp(16px,5vw,56px) 16px}nav.open{display:flex}nav a{margin:0;padding:12px 0}nav a.navcta{margin:8px 0 0;padding:12px 18px;text-align:center}}
 .hero{background:var(--hero);color:var(--heroink);overflow:hidden;position:relative}
 .hero .wrap{padding-top:clamp(48px,10vw,120px);padding-bottom:clamp(56px,10vw,120px)}
@@ -558,9 +561,9 @@ body:has(nav.open) #fc{display:none}
 @keyframes nflick{0%{filter:none}6%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px rgba(255,255,255,.75)) drop-shadow(0 0 26px rgba(232,240,74,.75)) drop-shadow(0 0 48px rgba(232,240,74,.45))}9%{filter:none}16%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px rgba(255,255,255,.75)) drop-shadow(0 0 26px rgba(232,240,74,.75)) drop-shadow(0 0 48px rgba(232,240,74,.45))}21%{filter:none}30%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px rgba(255,255,255,.75)) drop-shadow(0 0 26px rgba(232,240,74,.75)) drop-shadow(0 0 48px rgba(232,240,74,.45))}34%{filter:none}60%{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 10px rgba(255,255,255,.75)) drop-shadow(0 0 26px rgba(232,240,74,.75)) drop-shadow(0 0 48px rgba(232,240,74,.45))}}
 @keyframes nglow{from{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,255,255,.65)) drop-shadow(0 0 20px rgba(232,240,74,.6)) drop-shadow(0 0 36px rgba(232,240,74,.3))}to{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 14px rgba(255,255,255,.9)) drop-shadow(0 0 34px rgba(232,240,74,.9)) drop-shadow(0 0 64px rgba(232,240,74,.55))}}
 /* lámpara: el logo es el interruptor de la luz */
-.hero>.wrap>img{position:relative;z-index:101;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.hero>.wrap>img{position:relative;z-index:101}
 .hero>.wrap>img:focus-visible{outline:3px solid var(--acc);outline-offset:6px;border-radius:6px}
-.lhint{display:block;position:relative;margin:-14px auto 20px;font-size:.82rem;letter-spacing:.04em;opacity:.75;animation:fade .8s 2s both}
+.lhint{display:block;position:relative;margin:-14px auto 20px;font:inherit;font-size:.82rem;letter-spacing:.04em;opacity:.75;animation:fade .8s 2s both;background:none;border:0;color:inherit;cursor:pointer;min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:3px}
 #dark{position:fixed;inset:0;z-index:100;pointer-events:none;opacity:0;transition:opacity .6s ease;background:radial-gradient(ellipse 75vmax 55vmax at var(--lx,50%) var(--ly,30vh),rgba(4,20,26,.28) 0%,rgba(1,7,10,.88) 60%,rgba(1,5,8,.95) 100%)}
 html.off #dark{opacity:1}#dark.boot{animation:lon .8s ease-out forwards}
 @keyframes lon{0%{opacity:1}100%{opacity:0}}
@@ -657,6 +660,7 @@ section.alt+section.sec,.banda+section.sec{padding-top:clamp(48px,8vw,96px)!impo
 <style id="carnet3">.gbc .mid{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.gbc .qrc{flex:none;width:68px;height:68px;background:#fff;border-radius:8px;padding:4px;display:block}.gbc .qrc svg{width:100%;height:100%;display:block}.gbc .bt small{text-align:right;line-height:1.35}.gbc .bt .gcat{font-size:.95rem;letter-spacing:.08em;color:#fff}.gbc .t{flex-wrap:wrap}@media(max-width:430px){.gbc .no{font-size:.72rem;letter-spacing:.06em;padding:5px 9px}.gbc{padding:16px}.gbc .qrc{width:60px;height:60px}}
 .vq{font-size:.95rem}.vq dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0}.vq dt{opacity:.7}.vq dd{margin:0;font-weight:700}.vq .ok{color:#067A8F;font-weight:800;font-size:1.15rem}.vq .no2{color:#b3261e;font-weight:800;font-size:1.15rem}</style>
 <style id="mejoras-dic">.pm{grid-template-columns:repeat(2,1fr)}@media(min-width:900px){.pm{grid-template-columns:repeat(3,1fr)}}.pinf{max-width:62ch;margin:18px 0 8px}.cat,.cat[data-cat]{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}.ibox .btn.o{color:var(--ink);border-color:var(--ink);background:transparent}.ibox .btn.o:hover{background:var(--ink);color:var(--bg)}</style>
+<script type="application/ld+json" id="ld-faq">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is El Gran Bartender?","acceptedAnswer":{"@type":"Answer","text":"A cocktail competition with two categories, Classic and Flair, held at a different venue each edition, in front of an audience and a professional jury."}},{"@type":"Question","name":"When and where is the next edition?","acceptedAnswer":{"@type":"Answer","text":"The 3rd Ibiza edition will take place on April 27–28, 2027 at Sa Peixateria, in Ibiza town."}},{"@type":"Question","name":"How much does it cost to compete?","acceptedAnswer":{"@type":"Answer","text":"The registration fee is €72.60 (VAT incl.). The rules are being prepared and we will publish them here very soon."}},{"@type":"Question","name":"How do I sign up?","acceptedAnswer":{"@type":"Answer","text":"Fill in the registration form for the next edition. A member of the team will reply with the payment details and the rules."}},{"@type":"Question","name":"What prizes are there?","acceptedAnswer":{"@type":"Answer","text":"For reference, in Ibiza 2025 Classic awarded €1,000, €500 and €300 to the top three, and Flair €2,000, €1,000, €700, €300 and €150 to the top five. The 2027 prizes will be confirmed later."}},{"@type":"Question","name":"Can people from outside Spain compete?","acceptedAnswer":{"@type":"Answer","text":"Yes. In previous editions, bartenders from 18 countries have competed. See the map."}},{"@type":"Question","name":"I'd like to come and watch, what do I do?","acceptedAnswer":{"@type":"Answer","text":"Write to us from the form choosing “I'd like to come and watch” and we'll send you the details."}},{"@type":"Question","name":"I'm a brand, can I collaborate?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose “I'm a brand” in the form and tell us what product or support you would like to contribute."}}]}</script>
 </head>
 <body>
 <div id="dark" aria-hidden="true"></div>
@@ -665,7 +669,7 @@ section.alt+section.sec,.banda+section.sec{padding-top:clamp(48px,8vw,96px)!impo
   <div class="wrap">
     <a class="brand" href="#top" aria-label="El Gran Bartender Spain"><img src="logo.png" width="363" height="152" alt="El Gran Bartender"></a>
     <button type="button" class="lgb" id="lgb" aria-label="ES: Cambiar a español" title="Español" lang="es">ES</button>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">☰</button>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
     <div id="prog"></div><script>(function(){var p=document.getElementById("prog");function u(){var h=document.documentElement.scrollHeight-innerHeight;p.style.width=(h>0?scrollY/h*100:0)+"%"}addEventListener("scroll",u,{passive:true});addEventListener("resize",u);u()})()</script>
 <nav id="nav"><a href="#que-es">About</a><a href="#ediciones">Editions</a><a href="#galeria">Gallery</a><a href="#comunidad">Community</a><a href="#contacto">Contact</a><a class="navcta" href="#inscripcion">I want to compete</a></nav>
   </div>
@@ -687,16 +691,16 @@ section.alt+section.sec,.banda+section.sec{padding-top:clamp(48px,8vw,96px)!impo
   </div>
 </section>
 <script>(function(){var im=document.querySelector(".hero>.wrap>img");if(!im)return;var H=document.documentElement,ov=document.getElementById("dark");if(!ov){ov=document.createElement("div");ov.id="dark";ov.setAttribute("aria-hidden","true");document.body.appendChild(ov)}
-var hn=document.createElement("span");hn.className="lhint";im.parentNode.insertBefore(hn,im.nextSibling);
-im.setAttribute("role","button");im.setAttribute("tabindex","0");
+/* El efecto va en un botón aparte (auditoría G3): el logo es solo una imagen. */
+var hn=document.createElement("button");hn.type="button";hn.className="lhint";im.parentNode.insertBefore(hn,im.nextSibling);
 function c(){var r=im.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
 function pos(){var p=c();ov.style.setProperty("--lx",p[0]+"px");ov.style.setProperty("--ly",p[1]+"px")}
 function bloom(){var p=c(),b=document.createElement("div");b.className="bloom";b.style.left=p[0]+"px";b.style.top=p[1]+"px";document.body.appendChild(b);setTimeout(function(){b.remove()},1200)}
-function ui(off){im.setAttribute("aria-pressed",off?"true":"false");im.setAttribute("aria-label",off?"Encender la luz":"Apagar la luz");hn.textContent=off?"Pulsa el logo para encender la luz":"Pulsa el logo para apagar la luz"}
+function ui(off){hn.setAttribute("aria-pressed",off?"true":"false");hn.textContent=off?"💡 Encender la luz":"💡 Apagar la luz"}
 function set(off){pos();H.classList.toggle("off",off);ui(off);
  if(!off){ov.classList.remove("boot");void ov.offsetWidth;ov.classList.add("boot");bloom();setTimeout(function(){ov.classList.remove("boot")},1000)}}
 function tg(){set(!H.classList.contains("off"))}
-im.addEventListener("click",tg);im.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}});
+hn.addEventListener("click",tg);
 addEventListener("scroll",function(){if(H.classList.contains("off"))pos()},{passive:true});addEventListener("resize",pos);
 pos();ui(H.classList.contains("off"))})()</script>
 <div class="stats"><div class="wrap">
@@ -878,7 +882,7 @@ function h(){if(location.hash==="#para-marcas")ver(false)}h();addEventListener("
   <div class="fcta"><h3>Compete, collaborate or come and watch.</h3><div><a class="fbt p" href="#comunidad" data-cm="open">I'm a bartender · my card</a><a class="fbt" href="#contacto" data-motivo="Soy una marca">I'm a brand</a></div></div>
   <div class="fg">
     <div><img src="logo.png" width="363" height="152" alt="El Gran Bartender"><p>Cocktail competition with Classic and Flair categories. One bar, two ways of understanding bartending.</p></div>
-    <div><h4>The event</h4><ul><li><a href="#proxima">Next edition</a></li><li><a href="#ediciones">Editions and champions</a></li><li><a href="#mundo">Bartender map</a></li><li><a href="#cifras">Numbers</a></li><li><a href="#videos">Videos</a></li><li><a href="#marcas">Brands</a></li><li><a href="/en/registration/">Registration</a></li><li><a href="/en/brands/">For brands</a></li><li><a href="#faq">Frequently asked questions</a></li></ul></div>
+    <div><h4>The event</h4><ul><li><a href="#proxima">Next edition</a></li><li><a href="#ediciones">Editions and champions</a></li><li><a href="#mundo">Bartender map</a></li><li><a href="#cifras">Numbers</a></li><li><a href="#videos">Videos</a></li><li><a href="#marcas">Brands</a></li><li><a href="/en/registration/">Registration</a></li><li><a href="/en/brands/">For brands</a></li><li><a href="https://ibizacocktailweek.es/" target="_blank" rel="noopener">Ibiza Cocktail Week ↗</a></li><li><a href="#faq">Frequently asked questions</a></li></ul></div>
     <div><h4>Participa</h4><ul><li><a href="#comunidad" data-cm="open">I'm a bartender · my card</a></li><li><a href="#contacto" data-motivo="Soy una marca">I'm a brand</a></li><li><a href="#contacto" data-motivo="Prensa">Press</a></li></ul></div>
     <div><h4>Let's talk</h4><ul id="ftc"></ul></div>
   </div>
