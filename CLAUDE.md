@@ -1,0 +1,116 @@
+# CLAUDE.md · elgranbartenderspain.com
+
+Claude lee este archivo al empezar cada sesión en este repositorio. Mantenlo corto y al día: si una regla deja de ser cierta, se cambia aquí en el mismo cambio.
+
+Basado en el CLAUDE.md que propuso un amigo de ROBER (19/12/2026), adaptado a cómo trabaja la oficina de Forja Digital.
+
+## El proyecto
+
+Web de **El Gran Bartender Spain**, competición de coctelería con dos categorías (Clásico y Flair). Próxima edición: **Ibiza III**, 27 y 28 de abril de 2027, en Sa Peixateria, dentro de la Ibiza Cocktail Week (ICW). Cuota de inscripción: **72,60 €** (decidido por ROBER el 19/12/2026).
+
+El titular es **ROBER**. Habla en español sencillo y está aprendiendo: explica cada paso sin jerga.
+
+La web tiene dos partes que se tratan distinto:
+
+- **Parte pública:** portada, ediciones, campeones, galería, vídeos, marcas, preguntas frecuentes y contacto.
+- **Aplicación con datos personales:** cuentas de socio, fichas, carnet con QR, inscripciones y panel del organizador. Aquí cualquier cambio es delicado.
+
+## Cómo está hecha hoy
+
+- Alojada en **Vercel**; cada cambio en `main` se publica solo. El dominio también está comprado en Vercel (Vercel DNS, con SPF `v=spf1 -all` y DMARC `p=quarantine`).
+- Una sola página (`index.html`) con los estilos dentro. Scripts en `js/`: `app.js` (datos de ediciones, comunidad, panel y textos legales), `inscripcion.js`, `en.js` (diccionario inglés), `sete.js` (retoques), `qr.js`, `portada-pausa.js`.
+- Funciones de servidor: `/api/contact` (correo con Resend y límite anti-spam), `/api/login` (portero: 4 fallos = 15 min de espera, después bloqueo de 1 día y aviso por email) y `/api/wallet` (carnet para Wallet).
+- `middleware.js`: **la web está en obras, bloqueada con contraseña** (variable `SITE_PASSWORD` en Vercel). No quitar el bloqueo sin que ROBER lo pida.
+- Cabeceras de seguridad y CSP en `vercel.json`.
+- Base de datos y cuentas en **Supabase** (plan gratis, región UE: Irlanda, eu-west-1). Tablas con RLS: `profiles`, `inscripciones`, `admins`, `login_guard`, `contact_guard`. Funciones `is_admin`, `admin_delete_user` (comprueban el rol dentro) y `verificar_carnet` (pública a propósito, para el QR).
+- El navegador habla con Supabase con la clave pública. **La protección real son las reglas RLS y los triggers** `profiles_protect` e `inscripciones_protect`.
+- Los correos salen desde `onboarding@resend.dev` (o `CONTACT_FROM`). Si algún día se usa un correo del dominio, hay que cambiar el SPF.
+
+## Estado y fases
+
+Hay dos auditorías de diciembre de 2026 (una de 16 ideas y otra de un amigo, con 45 puntos). Están en la Biblioteca EGB del proyecto. Se trabaja por fases y en este orden:
+
+1. ✅ **Reglas de Supabase** (RLS + triggers, 19/12), precio (72,60 €) y región. ⏳ Falta: **textos legales** (los revisa un profesional) y canal único de inscripción.
+2. ✅ **Quitar lo que engaña** (PR 20 y 21, 19/12): aviso de «versión de prueba», copia de mensajes en el navegador, panel que decía «ya se ve en la web», inscripción que salía «recibida» sin guardarse. ⏳ Falta: que el panel guarde de verdad en la base de datos.
+3. **Blindaje.** ✅ CSP, límite anti-spam, portero de contraseñas, SPF y DMARC. ⏳ Falta: sesión en cookie en lugar de `localStorage`, CSP sin `unsafe-inline`, validación en servidor y número de socio asignado por la base de datos.
+4. Páginas reales por edición y sección; inglés en `/en/` con `hreflang`.
+5. Velocidad: vídeos, reparto del código, caché e imágenes.
+6. Orden del código y accesibilidad.
+
+Antes de cualquier tarea, di a qué fase o punto de la auditoría corresponde. Si no corresponde a ninguno, pregunta antes de hacerla.
+
+## Reglas de trabajo (de ROBER)
+
+- **Primero una propuesta, después el cambio.** ROBER aprueba antes de que se toque su web.
+- **Nada se publica sin su OK.** Una rama por cambio y un PR en borrador; nunca se trabaja directamente en `main`. Fusionar = publicar, así que solo con su visto bueno.
+- **Un cambio, un commit**, con un mensaje que diga qué y por qué.
+- **Nada se da por terminado sin prueba:** una comprobación en el navegador (ordenador y móvil a 390 px) o un test. Si no se pudo comprobar, se dice.
+- **Antes de arreglar un fallo, encuentra la causa.** No se tapa el síntoma.
+- **Las decisiones de negocio son de ROBER** (precio, fechas, sede, plazos, quién aprueba). Se preguntan; no se inventan datos.
+- **Lo de fuera pasa por Seguridad:** archivos, enlaces, librerías, skills y repositorios se revisan antes de guardarse o abrirse (skill `control-seguridad-entrada`).
+- **Contraseñas y claves:** nunca se piden, se escriben ni se guardan en el código, el chat o los archivos. Van en las variables de entorno de Vercel y las pone ROBER.
+- **Temas legales:** se señalan, no se redactan como definitivos. Los revisa un profesional.
+
+## Reglas de código
+
+### Sin parches nuevos
+- Cada cambio va en el archivo y en el sitio que le corresponde.
+- No añadir más bloques `<style>` al HTML ni más scripts que retoquen la página después de cargarla (como `sete.js`). Lo que ya existe se irá ordenando en la fase 6, sin prisa.
+- Si para un cambio hay que rodear código existente, se arregla el código existente.
+
+### Legible
+- Nombres claros en el código nuevo. Los comentarios explican por qué; si dejan de ser verdad, se corrigen o se borran.
+- Meta para la fase 6: un archivo por tema (ediciones, galería, comunidad, inscripción, panel, legales) y los datos de ediciones en `data/*.json`.
+
+### Seguridad
+- **Todo lo que valida el navegador se valida otra vez en el servidor** o en la base de datos. El navegador solo avisa.
+- Textos que vienen de un usuario o de la base de datos: siempre con `esc()` o `textContent`, nunca directos a `innerHTML`.
+- Nada de `onclick`, `onerror` ni scripts sueltos en código nuevo, para poder endurecer la CSP.
+- Las funciones `/api/*` comprueban el tipo y la longitud de cada campo y limitan envíos.
+- Ningún secreto en el repositorio.
+
+### Supabase
+- Todo cambio en la base de datos va en un archivo `.sql` guardado en `supabase/`. Lo ejecuta ROBER en el panel y nos manda foto del resultado.
+- **RLS activado en todas las tablas**, sin excepción. Las tablas nuevas necesitan `GRANT` para `service_role` si las usa una función `/api`.
+- El socio puede editar sus datos personales, pero nunca `st`, `num`, `categoria`, `ver`, `rech`, `since`, `qr` ni el estado de `link` (lo impide el trigger `profiles_protect`).
+- Guardar una inscripción y avisar se confirma al usuario solo si quedó guardada.
+- No se borra ni se cambia nada en la base de datos real para hacer pruebas.
+
+### Lo que la web dice tiene que ser verdad
+- No se publica ningún texto con `[COMPLETAR]`, «versión de prueba» o «próximamente» sin fecha.
+- Si un botón dice «Guardado», el dato está guardado de verdad.
+- Si cambia qué datos se recogen o qué proveedor se usa, se avisa a ROBER para actualizar los textos legales en el mismo cambio.
+- Ningún recurso de otro dominio sin necesidad y sin reflejarlo en la CSP y en la privacidad.
+
+### Accesibilidad y móvil
+- Lo que se pulsa es un `<button>` o un `<a>`. Zona pulsable mínima de 44 px en móvil. Todo se puede usar con teclado.
+
+## Herramientas y equipo
+
+| Momento | Qué se usa |
+|---|---|
+| Antes de una fase o un cambio grande | Propuesta a ROBER (Claude Doc) y plan por pasos |
+| Al arreglar un fallo | Buscar la causa y probarlo en el navegador |
+| Antes de publicar | `/security-review` y `/code-review` (Bea, de Seguridad) |
+| Al cerrar cada fase | `/simplify` |
+| Diseño, móvil y accesibilidad | **Impeccable** (`npx impeccable detect`, `audit`, `critique`, `polish`) |
+| Revisión final, obligatoria | **Risto**, inspector de calidad (skill `oficina-desarrollo-web`) |
+| Lo que viene de fuera | Seguridad (skill `control-seguridad-entrada`) |
+| Textos públicos | Revisor de textos: sin faltas, sin relleno y sin datos inventados |
+
+## Lo que no se hace
+
+- No se quita el bloqueo con contraseña de la web sin que ROBER lo pida.
+- No se publica nada que recoja datos nuevos sin avisar antes para actualizar la privacidad.
+- No se cambian el precio, las fechas ni la sede sin que ROBER lo confirme.
+- No se abre un segundo formulario de inscripción.
+- No se suben al repositorio claves, copias de la base de datos ni datos de socios.
+
+## Datos pendientes del titular
+
+Hasta que estén, las tareas que dependan de ellos se paran y se pregunta:
+
+- Titular legal de la web: nombre o razón social, NIF y domicilio (persona o futura asociación).
+- Textos legales revisados por un profesional (hay un borrador preparado).
+- Correo propio del dominio, si se quiere uno.
+- Quiénes son organizadores con acceso al panel.
