@@ -22,6 +22,7 @@ La web tiene dos partes que se tratan distinto:
 - Funciones de servidor: `/api/contact` (correo con Resend y límite anti-spam), `/api/login` (portero: 4 fallos = 15 min de espera, después bloqueo de 1 día y aviso por email) y `/api/wallet` (carnet para Wallet).
 - `middleware.js`: **la web está en obras, bloqueada con contraseña** (variable `SITE_PASSWORD` en Vercel). No quitar el bloqueo sin que ROBER lo pida.
 - Cabeceras de seguridad y CSP en `vercel.json`.
+- **Páginas de cada edición** (`/ediciones/<edición>/`) y `sitemap.xml`: se generan con `node scripts/generar-ediciones.mjs` a partir de los datos de `js/app.js` y del ld+json de `index.html`. Tras cambiar datos de una edición, vuelve a ejecutarlo y sube también las páginas. Estilos en `css/edicion.css`.
 - Base de datos y cuentas en **Supabase** (plan gratis, región UE: Irlanda, eu-west-1). Tablas con RLS: `profiles`, `inscripciones`, `admins`, `login_guard`, `contact_guard`. Funciones `is_admin`, `admin_delete_user` (comprueban el rol dentro) y `verificar_carnet` (pública a propósito, para el QR).
 - El navegador habla con Supabase con la clave pública. **La protección real son las reglas RLS y los triggers** `profiles_protect` e `inscripciones_protect`.
 - Los correos salen desde `onboarding@resend.dev` (o `CONTACT_FROM`). Si algún día se usa un correo del dominio, hay que cambiar el SPF.
@@ -33,7 +34,7 @@ Hay dos auditorías de diciembre de 2026 (una de 16 ideas y otra de un amigo, co
 1. ✅ **Reglas de Supabase** (RLS + triggers, 19/12), precio (72,60 €) y región. ⏳ Falta: **textos legales** (los revisa un profesional) y canal único de inscripción.
 2. ✅ **Quitar lo que engaña** (PR 20 y 21, 19/12): aviso de «versión de prueba», copia de mensajes en el navegador, panel que decía «ya se ve en la web», inscripción que salía «recibida» sin guardarse. ⏳ Falta: que el panel guarde de verdad en la base de datos.
 3. **Blindaje.** ✅ CSP, límite anti-spam, portero de contraseñas, SPF y DMARC. ⏳ Falta: sesión en cookie en lugar de `localStorage`, CSP sin `unsafe-inline`, validación en servidor y número de socio asignado por la base de datos.
-4. Páginas reales por edición y sección; inglés en `/en/` con `hreflang`.
+4. ⏳ Páginas reales por edición (PR de páginas de edición, en revisión) y por sección; inglés en `/en/` con `hreflang`.
 5. Velocidad: vídeos, reparto del código, caché e imágenes.
 6. Orden del código y accesibilidad.
 
