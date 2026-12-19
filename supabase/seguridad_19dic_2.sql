@@ -1,4 +1,5 @@
--- Seguridad de la web, 2.ª parte (Bea, 19/12/2026).
+-- Seguridad de la web, 2.ª parte (Bea, 19/12/2026) · versión 2: crea la tabla de inscripciones.
+-- Ábrelo en una consulta NUEVA (botón +), vacía, y pega solo este archivo.
 -- Pégalo en Supabase > SQL Editor > New query > Run. Si sale el aviso "Potential issue detected", pulsa "Run query":
 -- es por los "drop policy/trigger if exists", que solo quitan versiones antiguas de estas mismas reglas.
 -- Se puede ejecutar más de una vez.
@@ -9,6 +10,19 @@
 --    - Solo un organizador puede verlas todas, cambiarlas o borrarlas.
 --    - El estado (pendiente, aceptada...) solo lo cambia un organizador.
 -- ─────────────────────────────────────────────────────────────────────────────
+-- La tabla aún no existía (por eso las inscripciones solo llegaban por email). Se crea aquí.
+create table if not exists public.inscripciones (
+  id         uuid primary key default gen_random_uuid(),
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  edicion    text not null,
+  datos      jsonb not null default '{}'::jsonb,
+  estado     text not null default 'pendiente',
+  created_at timestamptz not null default now(),
+  unique (user_id, edicion)   -- una inscripción por socio y edición
+);
+grant select, insert on public.inscripciones to authenticated;
+grant update, delete on public.inscripciones to authenticated;  -- las reglas de abajo solo dejan a organizadores
+
 alter table public.inscripciones enable row level security;
 
 drop policy if exists "insc crear la propia" on public.inscripciones;
