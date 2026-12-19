@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import crypto from "node:crypto";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const SITE = "https://www.elgranbartenderspain.com";
@@ -22,6 +23,24 @@ vm.runInContext(app.slice(start, end) + ";this.A=A;this.I=I;this.M=M;", ctx);
 
 // 2. Próxima edición: el evento del ld+json de la portada.
 let html = read("index.html");
+
+// 0. Huellas del código (auditoría E3): cada archivo de js/ y css/ se pide como archivo.js?v=<huella>.
+// La huella cambia solo si cambia el archivo, así vercel.json puede dejar que el navegador lo guarde un año.
+const huella = (f) => crypto.createHash("sha1").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 10);
+const H = {};
+for (const f of fs.readdirSync(path.join(ROOT, "js")).filter((x) => x.endsWith(".js") && x !== "carga.js")) H[`js/${f}`] = huella(`js/${f}`);
+H["css/edicion.css"] = huella("css/edicion.css");
+{
+  const carga = read("js/carga.js");
+  const nueva = carga.replace(/var V = \{[^}]*\};/, `var V = ${JSON.stringify(Object.fromEntries(Object.entries(H).filter(([k]) => k.startsWith("js/") && !["js/edicion.js", "js/paginas.js"].includes(k))))};`);
+  if (nueva === carga && !/var V = \{/.test(carga)) throw new Error("No encuentro 'var V = {...};' en js/carga.js");
+  if (nueva !== carga) fs.writeFileSync(path.join(ROOT, "js/carga.js"), nueva);
+  H["js/carga.js"] = huella("js/carga.js");
+  const h2 = html.replace(/<script src="js\/carga\.js(\?v=[0-9a-f]+)?" defer><\/script>/, `<script src="js/carga.js?v=${H["js/carga.js"]}" defer></script>`);
+  if (!h2.includes(`js/carga.js?v=${H["js/carga.js"]}`)) throw new Error("No encuentro el <script> de js/carga.js en index.html");
+  if (h2 !== html) { fs.writeFileSync(path.join(ROOT, "index.html"), h2); html = h2; }
+}
+const v = (f) => `/${f}?v=${H[f]}`;
 
 // 1b. Preguntas frecuentes para Google (FAQPage): salen de la sección #faq de la portada y se escriben
 // en el bloque <script id="ld-faq"> de index.html, para que siempre digan lo mismo que la página.
@@ -97,11 +116,15 @@ function videos(p) {
   return v ? `<section><h2>Vídeos</h2><div class="vgrid">${v}</div></section>` : "";
 }
 
+// Copias WebP creadas por scripts/fotos-webp.py (X.s.webp pequeña, X.webp grande). Si falta la copia, se usa el JPG.
+const MEDIDAS = fs.existsSync(path.join(ROOT, "fotos-medidas.json")) ? JSON.parse(read("fotos-medidas.json")) : {};
+const webp = (src, peq) => { const w = src.replace(/\.jpg$/i, peq ? ".s.webp" : ".webp"); return w !== src && fs.existsSync(path.join(ROOT, w)) ? w : src; };
+const medida = (src) => { const m = MEDIDAS[src]; if (!m) return ""; const w = Math.min(480, m[0]); return ` width="${w}" height="${Math.round((m[1] * w) / m[0])}"`; };
 function fotos(p) {
   const todas = [...(p.fotos || []), ...(p.gal || [])];
   if (!todas.length) return "";
   return `<section><h2>Fotos</h2><div class="gal">` + todas.map(([src, cap, pos]) =>
-    `<figure><a href="/${esc(src)}"><img src="/${esc(src)}" alt="${esc(cap || "Foto de " + p.titulo)}" loading="lazy"${pos ? ` style="object-position:${esc(pos)}"` : ""}></a>${cap && !/^Foto \d+ de/.test(cap) ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`
+    `<figure><a href="/${esc(webp(src))}"><img src="/${esc(webp(src, true))}"${medida(src)} alt="${esc(cap || "Foto de " + p.titulo)}" loading="lazy"${pos ? ` style="object-position:${esc(pos)}"` : ""}></a>${cap && !/^Foto \d+ de/.test(cap) ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`
   ).join("") + "</div></section>";
 }
 
@@ -168,7 +191,7 @@ function pagina(p) {
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/edicion.css">
+<link rel="stylesheet" href="${v("css/edicion.css")}">
 <script type="application/ld+json">${jsonLd(p, url, img)}</script>
 </head>
 <body>
@@ -182,7 +205,7 @@ ${cuerpo}
 ${nav}
 </main>
 <footer><div class="wrap"><span>© ${new Date().getFullYear()} El Gran Bartender Spain · Bebe con responsabilidad</span><span><a href="/#contacto">Contacto</a> · <a href="https://www.instagram.com/elgranbartenderspain/">Instagram</a></span></div></footer>
-<script src="/js/edicion.js" defer></script>
+<script src="${v("js/edicion.js")}" defer></script>
 </body>
 </html>
 `;
@@ -334,7 +357,7 @@ function cabeza({ lang, url, alt, titulo, desc, og, ld: datos }) {
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/edicion.css">
+<link rel="stylesheet" href="${v("css/edicion.css")}">
 <script type="application/ld+json">${JSON.stringify(datos).replace(/</g, "\\u003c")}</script>
 </head>`;
 }
@@ -385,7 +408,7 @@ ${cuerpoAbre(lang, t.miga, RUTAS[otra(lang)].insc)}
 </section>
 </main>
 ${pie(lang)}
-<script src="/js/paginas.js" defer></script>
+<script src="${v("js/paginas.js")}" defer></script>
 </body>
 </html>
 `;
@@ -431,7 +454,7 @@ ${cuerpoAbre(lang, t.miga, RUTAS[otra(lang)].marcas)}
 </section>
 </main>
 ${pie(lang)}
-<script src="/js/paginas.js" defer></script>
+<script src="${v("js/paginas.js")}" defer></script>
 </body>
 </html>
 `;

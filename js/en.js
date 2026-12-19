@@ -125,10 +125,7 @@ function init(){
  // La portada en inglés vive en /en/ (página generada por scripts/generar-ediciones.mjs).
  // Allí la página ya llega traducida y este script solo traduce lo que se crea después (ventanas, listas…).
  var EN=window.GB_LANG==="en";
- var b=document.getElementById("lgb");
- if(b)b.addEventListener("click",function(){location.href=(EN?"/":"/en/")+location.hash});
- var q="";try{q=new URLSearchParams(location.search).get("lang")||""}catch(e){}
- if(q==="en"&&!EN){location.replace("/en/"+location.hash);return}
+ // El botón EN/ES y el paso de ?lang=en a /en/ están en js/carga.js (este archivo solo se carga en /en/).
  if(EN)setLang("en");
  window.setSiteLang=setLang;window.__tr=tr;
 }
