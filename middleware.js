@@ -17,7 +17,8 @@ export const config = {
   matcher: ['/((?!fonts/|logo-portada\\.svg|favicon\\.png).*)'],
 };
 
-const LOCK_HASH = 'cfc19ceed026bdfd4e2dcf353582d1b59df444ea1333ba9c25db4abce07c3e17';
+// La contraseña vive solo en Vercel (variable SITE_PASSWORD). Sin esa variable, la web queda abierta.
+const LOCK_HASH = '';
 const COOKIE = 'egb_acceso';
 const LOGIN_PATH = '/__acceso';
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 días
