@@ -94,3 +94,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #fst{margin:0;font-weight:700}#fst.mal{color:#b3261e}#fst.bien{color:var(--teal)}
 @media (prefers-color-scheme:dark){#fst.mal{color:#ffb4ab}}
+/* Cabecera: botón de idioma */
+.hd{display:flex;gap:8px;align-items:center}
+.lng{font-weight:800;text-decoration:none;min-height:44px;min-width:44px;display:inline-grid;place-items:center;border-radius:99px;border:1.5px solid var(--line)}
+.lng:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}

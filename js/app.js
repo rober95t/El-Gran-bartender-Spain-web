@@ -128,7 +128,7 @@ F.onsubmit=function(e){e.preventDefault();var st=document.getElementById("st"),b
  if(F.web.value)return;
  if(!chk()){st.className="";st.textContent="Revisa los campos marcados.";return}
  st.className="";
- var d={motivo:F.motivo.value,nombre:F.nombre.value.trim(),email:F.email.value.trim(),tel:F.tel.value,pregunta:(F.antes.value&&!document.getElementById("qa").hidden)?document.getElementById("qal").textContent:"",antes:document.getElementById("qa").hidden?"":F.antes.value,ediciones:F.ediciones.value,mensaje:ms.value},mb=F.motivo.value==="Soy una marca";if(mb){d.marca=F.marca.value.trim();d.sitio=F.sitio.value.trim();d.interes=F.interes.value}var subj="[Web] "+d.motivo+(mb?" · "+d.marca:"")+" · "+d.nombre;
+ var d={idioma:window.GB_LANG==="en"?"en":"",motivo:F.motivo.value,nombre:F.nombre.value.trim(),email:F.email.value.trim(),tel:F.tel.value,pregunta:(F.antes.value&&!document.getElementById("qa").hidden)?document.getElementById("qal").textContent:"",antes:document.getElementById("qa").hidden?"":F.antes.value,ediciones:F.ediciones.value,mensaje:ms.value},mb=F.motivo.value==="Soy una marca";if(mb){d.marca=F.marca.value.trim();d.sitio=F.sitio.value.trim();d.interes=F.interes.value}var subj="[Web] "+d.motivo+(mb?" · "+d.marca:"")+" · "+d.nombre;
  try{localStorage.removeItem("gb_msgs")}catch(x){}
  function done(h){st.className="okp";st.innerHTML=h;bt.disabled=false}
  function viaMail(){location.href="mailto:"+CONTACT.email+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent((mb?"Marca: "+d.marca+(d.sitio?" ("+d.sitio+")":"")+"\nInterés: "+(d.interes||"Que le propongamos")+"\n\n":(d.pregunta||"Antes")+" "+(d.antes||"-"))+(d.ediciones?" ("+d.ediciones+")":"")+"\n\n"+d.mensaje+"\n\n"+d.nombre+" / "+d.email+(d.tel?" / "+d.tel:""));

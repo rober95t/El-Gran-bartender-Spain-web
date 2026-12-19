@@ -1,5 +1,5 @@
 // Genera una página propia para cada edición (/ediciones/<slug>/index.html), las páginas
-// /inscripcion/ y /marcas/, y el sitemap.xml.
+// /inscripcion/ y /marcas/, la versión en inglés (/en/, /en/registration/, /en/brands/) y el sitemap.xml.
 // Los datos salen de js/app.js (ediciones pasadas) y del bloque ld+json de index.html (próxima edición),
 // para que haya una sola fuente. Uso: node scripts/generar-ediciones.mjs
 import fs from "node:fs";
@@ -211,18 +211,102 @@ const SB = (app.match(/var SB_URL="([^"]+)",SB_KEY="([^"]+)"/) || []).slice(1);
 const proxFecha = fechaLarga(pages[0]);
 const proxCuota = next.offers?.price ? `${String(next.offers.price).replace(".", ",")} € (IVA incl.)` : "";
 
-function cabeza({ url, titulo, desc, og, ld: datos }) {
+const org = ld["@graph"].find((x) => x["@type"] === "Organization");
+// Textos de las páginas propias en los dos idiomas. Las rutas en inglés: /en/registration/ y /en/brands/.
+const RUTAS = { es: { insc: "/inscripcion/", marcas: "/marcas/", home: "/" }, en: { insc: "/en/registration/", marcas: "/en/brands/", home: "/en/" } };
+const MESES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const fechaEn = (fs2) => { const [y, m, d] = fs2[0].split("-"); const d2 = fs2[1] ? fs2[1].split("-")[2] : null; return `${MESES_EN[+m - 1]} ${+d}${d2 ? "–" + +d2 : ""}, ${y}`; };
+const cuotaEn = next.offers?.price ? `€${next.offers.price} (VAT incl.)` : "";
+const T = {
+  es: {
+    locale: "es_ES", volver: "Volver a la web", inicio: "Inicio", otro: "EN", otroLabel: "English version",
+    pie: ["Inscripción", "Para marcas", "Contacto"], beber: "Bebe con responsabilidad", contacto: "/#contacto",
+    insc: {
+      miga: "Inscripción", h1: "Quiero competir",
+      titulo: `Inscripción · ${pages[0].titulo} · El Gran Bartender Spain`, og: `Inscripción · El Gran Bartender ${pages[0].titulo}`,
+      desc: `Inscríbete en El Gran Bartender ${pages[0].titulo}: ${proxFecha} en ${pages[0].v}, ${pages[0].c}. Categorías Clásico y Flair. Cuota ${proxCuota}.`,
+      nombre: `${proxN} edición · El Gran Bartender ${pages[0].c}`, fechas: "Fechas", fecha: proxFecha, lugar: "Lugar", sede: `${pages[0].v}, ${pages[0].c} ciudad`, cuota: "Cuota", cuotaV: proxCuota,
+      empezar: "Empezar mi inscripción", entrar: "Ya soy socio, entrar", destino: "/#inscripcion",
+      hNecesitas: "Qué necesitas para competir",
+      necesitas: ["Ser socio de El Gran Bartender. Hacerte socio es gratis: creas tu cuenta y el equipo la aprueba.", "Tener tu ficha de competidor completa. Así ya tenemos tus datos y solo te pedimos lo que falta para esta edición.", "Enviar la solicitud de la edición."],
+      nota: "Enviar la solicitud no asegura la plaza: las plazas son limitadas y las confirma la organización.",
+      hPasos: "Cómo te inscribes",
+      pasos: [["Crea tu cuenta de socio", "Con tu nombre, tu email y una contraseña."], ["Completa tu ficha", "Tu trayectoria, tus competiciones y la categoría en la que compites."], ["Envía la solicitud de la edición", "Una persona del equipo te responde con los datos de pago y las bases."]],
+      hCat: "Dos categorías", cats: [["Clásico", "Cócteles de autoría propia y técnica depurada."], ["Flair", "Coctelería acrobática: malabares con botellas y shakers al ritmo de la música."]],
+      hPremios: "Premios", premios: "Como referencia, en Ibiza 2025 el Clásico repartió 1.000 €, 500 € y 300 € entre los tres primeros, y el Flair 2.000 €, 1.000 €, 700 €, 300 € y 150 € entre los cinco primeros. Los premios de 2027 se confirmarán más adelante.",
+      hFaq: "Preguntas frecuentes",
+      faq: [["¿Cuánto cuesta competir?", `La cuota de inscripción es de <span data-px="cuota">${esc(proxCuota)}</span>.`], ["¿Cómo se paga?", "Cuando envías la solicitud, una persona del equipo te responde con los datos de pago y las bases."], ["¿Puede competir gente de fuera de España?", `Sí. En las ediciones anteriores han competido bartenders de ${CF.paises} países.`], ["¿Dónde está el reglamento?", "Lo estamos preparando y lo publicaremos aquí muy pronto."], ["Tengo otra pregunta", `Escríbenos desde el <a href="/#contacto">formulario de contacto</a> o a <a href="mailto:${esc(org.email)}">${esc(org.email)}</a>.`]],
+    },
+    marcas: {
+      miga: "Para marcas", titulo: "Para marcas · Patrocina El Gran Bartender Spain", og: "Pon tu marca en la barra · El Gran Bartender Spain",
+      desc: `Pon tu marca en la barra de El Gran Bartender: ${CF.bartenders} bartenders de ${CF.paises} países, ${CF.ediciones} ediciones y entre 500 y 900 personas de público en cada una.`,
+      urg: "Estamos cerrando marcas para la III edición de Ibiza", h1: "Pon tu marca en la barra",
+      lead: "El Gran Bartender reúne a bartenders de varios países delante del público y de un jurado profesional. Tu marca está en el vaso, en la barra y en las manos de quien compite.",
+      cta: "Quiero participar", hCifras: "En cifras",
+      cifras: [[CF.bartenders, "bartenders distintos han competido"], [CF.paises, "países de origen"], [CF.ediciones, "ediciones celebradas"], [CF.marcas.length, "marcas nos han acompañado"], ["500–900", "personas de público en cada edición (datos de la organización)"], ["2.501", "seguidores en Instagram (diciembre de 2026)"]],
+      hFormas: "Formas de participar",
+      formas: [["Tu producto en la competición", "Los bartenders compiten con tus productos y tu marca aparece en la barra durante el evento."], ["Reto o cóctel de marca", "Un reto con tu producto como protagonista: los participantes crean y el público lo ve."], ["Premios y material", "Ofrece un premio, equipamiento o experiencia para los ganadores de Clásico y Flair."], ["Presencia en el evento", "Visibilidad en el espacio de la competición y en nuestros canales antes y después."]],
+      informe: "Al terminar cada edición te enviamos un <strong>informe para tu marca</strong>: participación, fotos y vídeos con tu producto y resultados en redes.",
+      hMarcas: "Marcas que han acompañado la barra", hPasos: "Cómo funciona",
+      pasos: [["Cuéntanos quién eres", "Rellena el formulario con tu marca y lo que te interesa."], ["Te proponemos un formato", "Una persona del equipo te contesta y ajustamos la propuesta a tu marca."], ["Confirmamos tu plaza", "Cerramos los detalles y tu marca entra en la edición."]],
+      hForm: "Hablemos de tu marca",
+      f: { marca: "Marca o empresa", sitio: "Web o Instagram", sitioPh: "www.tumarca.com o @tumarca", nombre: "Tu nombre", email: "Email", tel: "Teléfono (opcional)", interes: "¿Qué te interesa?", nolose: "Aún no lo sé, proponedme", msg: "Tu mensaje (opcional)", ok: 'He leído la <a href="/#privacidad">política de privacidad</a> y acepto que se usen estos datos para responderme.', enviar: "Enviar" },
+      interes: ["Producto en la competición", "Reto o cóctel de marca", "Premios y material", "Presencia en el evento"],
+    },
+  },
+  en: {
+    locale: "en_GB", volver: "Back to the website", inicio: "Home", otro: "ES", otroLabel: "Versión en español",
+    pie: ["Registration", "For brands", "Contact"], beber: "Drink responsibly", contacto: "/en/#contacto",
+    insc: {
+      miga: "Registration", h1: "I want to compete",
+      titulo: `Registration · ${pages[0].titulo} · El Gran Bartender Spain`, og: `Registration · El Gran Bartender ${pages[0].titulo}`,
+      desc: `Sign up for El Gran Bartender ${pages[0].titulo}: ${fechaEn(pages[0].fechas)} at ${pages[0].v}, ${pages[0].c}. Classic and Flair categories. Fee ${cuotaEn}.`,
+      nombre: `El Gran Bartender ${pages[0].c} · ${{ I: "1st", II: "2nd", III: "3rd" }[proxN] || proxN} edition`, fechas: "Dates", fecha: fechaEn(pages[0].fechas), lugar: "Venue", sede: `${pages[0].v}, ${pages[0].c} town`, cuota: "Fee", cuotaV: cuotaEn,
+      empezar: "Start my registration", entrar: "I'm already a member, log in", destino: "/en/#inscripcion",
+      hNecesitas: "What you need to compete",
+      necesitas: ["Be a member of El Gran Bartender. Membership is free: you create your account and the team approves it.", "Complete your competitor profile. That way we already have your details and only ask for what is missing for this edition.", "Send your application for the edition."],
+      nota: "Sending the application does not guarantee a place: places are limited and the organisers confirm them.",
+      hPasos: "How to register",
+      pasos: [["Create your member account", "With your name, your email and a password."], ["Complete your profile", "Your career, your competitions and the category you compete in."], ["Send your application for the edition", "Someone from the team will reply with the payment details and the rules."]],
+      hCat: "Two categories", cats: [["Classic", "Original cocktails and refined technique."], ["Flair", "Acrobatic bartending: juggling bottles and shakers to the music."]],
+      hPremios: "Prizes", premios: "For reference, at Ibiza 2025 the Classic category paid €1,000, €500 and €300 to the top three, and Flair paid €2,000, €1,000, €700, €300 and €150 to the top five. The 2027 prizes will be confirmed later.",
+      hFaq: "Frequently asked questions",
+      faq: [["How much does it cost to compete?", `The registration fee is <span data-px="cuota-en">${esc(cuotaEn)}</span>.`], ["How do I pay?", "When you send your application, someone from the team will reply with the payment details and the rules."], ["Can people from outside Spain compete?", `Yes. Bartenders from ${CF.paises} countries have competed in previous editions.`], ["Where are the rules?", "We are preparing them and will publish them here very soon."], ["I have another question", `Write to us using the <a href="/en/#contacto">contact form</a> or at <a href="mailto:${esc(org.email)}">${esc(org.email)}</a>.`]],
+    },
+    marcas: {
+      miga: "For brands", titulo: "For brands · Sponsor El Gran Bartender Spain", og: "Put your brand behind the bar · El Gran Bartender Spain",
+      desc: `Put your brand behind the bar at El Gran Bartender: ${CF.bartenders} bartenders from ${CF.paises} countries, ${CF.ediciones} editions and 500 to 900 people in the audience at each one.`,
+      urg: "We are closing brands for the 3rd edition in Ibiza", h1: "Put your brand behind the bar",
+      lead: "El Gran Bartender brings together bartenders from several countries in front of an audience and a professional jury. Your brand is in the glass, on the bar and in the hands of the competitors.",
+      cta: "I want to take part", hCifras: "In numbers",
+      cifras: [[CF.bartenders, "different bartenders have competed"], [CF.paises, "countries of origin"], [CF.ediciones, "editions held"], [CF.marcas.length, "brands have joined us"], ["500–900", "people in the audience at each edition (organisers' figures)"], ["2,501", "Instagram followers (December 2026)"]],
+      hFormas: "Ways to take part",
+      formas: [["Your product in the competition", "Bartenders compete with your products and your brand is on the bar during the event."], ["Brand challenge or cocktail", "A challenge with your product as the star: competitors create and the audience watches."], ["Prizes and equipment", "Offer a prize, equipment or an experience for the Classic and Flair winners."], ["Presence at the event", "Visibility at the competition venue and on our channels before and after."]],
+      informe: "After each edition we send you a <strong>report for your brand</strong>: participation, photos and videos with your product, and social media results.",
+      hMarcas: "Brands that have been behind the bar", hPasos: "How it works",
+      pasos: [["Tell us who you are", "Fill in the form with your brand and what interests you."], ["We suggest a format", "Someone from the team replies and we tailor the proposal to your brand."], ["We confirm your place", "We finalise the details and your brand joins the edition."]],
+      hForm: "Let's talk about your brand",
+      f: { marca: "Brand or company", sitio: "Website or Instagram", sitioPh: "www.yourbrand.com or @yourbrand", nombre: "Your name", email: "Email", tel: "Phone (optional)", interes: "What interests you?", nolose: "Not sure yet, suggest something", msg: "Your message (optional)", ok: 'I have read the <a href="/#privacidad">privacy policy</a> (in Spanish) and agree to these details being used to reply to me.', enviar: "Send" },
+      interes: ["Your product in the competition", "Brand challenge or cocktail", "Prizes and equipment", "Presence at the event"],
+    },
+  },
+};
+
+function cabeza({ lang, url, alt, titulo, desc, og, ld: datos }) {
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
+<link rel="alternate" hreflang="es" href="${SITE}${alt.es}">
+<link rel="alternate" hreflang="en" href="${SITE}${alt.en}">
+<link rel="alternate" hreflang="x-default" href="${SITE}${alt.es}">
 <link rel="icon" type="image/png" href="/favicon.png">
 <meta property="og:type" content="website">
-<meta property="og:locale" content="es_ES">
+<meta property="og:locale" content="${T[lang].locale}">
 <meta property="og:site_name" content="El Gran Bartender Spain">
 <meta property="og:title" content="${esc(og)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -234,146 +318,156 @@ function cabeza({ url, titulo, desc, og, ld: datos }) {
 <script type="application/ld+json">${JSON.stringify(datos).replace(/</g, "\\u003c")}</script>
 </head>`;
 }
-const org = ld["@graph"].find((x) => x["@type"] === "Organization");
-const migas = (nombre, url) => ({ "@type": "BreadcrumbList", itemListElement: [
-  { "@type": "ListItem", position: 1, name: "Inicio", item: `${SITE}/` },
+const migas = (lang, nombre, url) => ({ "@type": "BreadcrumbList", itemListElement: [
+  { "@type": "ListItem", position: 1, name: T[lang].inicio, item: `${SITE}${RUTAS[lang].home}` },
   { "@type": "ListItem", position: 2, name: nombre, item: url },
 ] });
-const pie = `<footer><div class="wrap"><span>© ${new Date().getFullYear()} El Gran Bartender Spain · Bebe con responsabilidad</span><span><a href="/inscripcion/">Inscripción</a> · <a href="/marcas/">Para marcas</a> · <a href="/#contacto">Contacto</a> · <a href="https://www.instagram.com/elgranbartenderspain/">Instagram</a></span></div></footer>`;
-const cuerpoAbre = (nombre) => `<body${SB.length ? ` data-sb="${esc(SB[0])}" data-sbk="${esc(SB[1])}"` : ""}>
-<header><div class="wrap"><a class="brand" href="/" aria-label="El Gran Bartender Spain, inicio"><img src="/logo.png" width="363" height="152" alt="El Gran Bartender"></a><a class="back" href="/">Volver a la web</a></div></header>
+const pie = (lang) => { const t = T[lang], r = RUTAS[lang]; return `<footer><div class="wrap"><span>© ${new Date().getFullYear()} El Gran Bartender Spain · ${t.beber}</span><span><a href="${r.insc}">${t.pie[0]}</a> · <a href="${r.marcas}">${t.pie[1]}</a> · <a href="${t.contacto}">${t.pie[2]}</a> · <a href="https://www.instagram.com/elgranbartenderspain/">Instagram</a></span></div></footer>`; };
+const cuerpoAbre = (lang, nombre, otraRuta) => { const t = T[lang]; return `<body${SB.length ? ` data-sb="${esc(SB[0])}" data-sbk="${esc(SB[1])}"` : ""}>
+<header><div class="wrap"><a class="brand" href="${RUTAS[lang].home}" aria-label="El Gran Bartender Spain"><img src="/logo.png" width="363" height="152" alt="El Gran Bartender"></a><span class="hd"><a class="lng" href="${otraRuta}" hreflang="${lang === "es" ? "en" : "es"}" lang="${lang === "es" ? "en" : "es"}" aria-label="${t.otroLabel}">${t.otro}</a><a class="back" href="${RUTAS[lang].home}">${t.volver}</a></span></div></header>
 <main class="wrap">
-<p class="crumbs"><a href="/">Inicio</a> / <span>${esc(nombre)}</span></p>`;
+<p class="crumbs"><a href="${RUTAS[lang].home}">${t.inicio}</a> / <span>${esc(nombre)}</span></p>`; };
+const otra = (lang) => (lang === "es" ? "en" : "es");
 
-function paginaInscripcion() {
-  const url = `${SITE}/inscripcion/`;
-  const desc = `Inscríbete en El Gran Bartender ${pages[0].titulo}: ${proxFecha} en ${pages[0].v}, ${pages[0].c}. Categorías Clásico y Flair. Cuota ${proxCuota}.`;
+function paginaInscripcion(lang) {
+  const t = T[lang].insc, url = `${SITE}${RUTAS[lang].insc}`;
   const ev = { "@type": "Event", name: `El Gran Bartender ${pages[0].titulo}`, startDate: next.startDate, endDate: next.endDate, eventAttendanceMode: next.eventAttendanceMode, eventStatus: next.eventStatus, image: [`${SITE}/og.png`], url, location: next.location, organizer: { "@id": `${SITE}/#org` }, offers: { ...next.offers, url, availability: "https://schema.org/InStock" } };
-  return `${cabeza({ url, titulo: `Inscripción · ${pages[0].titulo} · El Gran Bartender Spain`, desc, og: `Inscripción · El Gran Bartender ${pages[0].titulo}`, ld: { "@context": "https://schema.org", "@graph": [org, ev, migas("Inscripción", url)] } })}
-${cuerpoAbre("Inscripción")}
-<h1>Quiero competir</h1>
+  // En inglés no se sobrescriben fecha ni lugar con lo que guarda el panel (está en español); solo la cuota, en otro formato.
+  const px = (k) => (lang === "es" ? ` data-px="${k}"` : "");
+  return `${cabeza({ lang, url, alt: { es: RUTAS.es.insc, en: RUTAS.en.insc }, titulo: t.titulo, desc: t.desc, og: t.og, ld: { "@context": "https://schema.org", "@graph": [org, ev, migas(lang, t.miga, url)] } })}
+${cuerpoAbre(lang, t.miga, RUTAS[otra(lang)].insc)}
+<h1>${esc(t.h1)}</h1>
 <div class="ficha">
-  <p><b data-px="nombre">${esc(proxN)} edición · El Gran Bartender ${esc(pages[0].c)}</b></p>
+  <p><b${px("nombre")}>${esc(t.nombre)}</b></p>
   <dl>
-    <dt>Fechas</dt><dd data-px="fecha">${esc(proxFecha)}</dd>
-    <dt>Lugar</dt><dd data-px="sede">${esc(pages[0].v)}, ${esc(pages[0].c)} ciudad</dd>
-    <dt>Cuota</dt><dd><b data-px="cuota">${esc(proxCuota)}</b></dd>
+    <dt>${t.fechas}</dt><dd${px("fecha")}>${esc(t.fecha)}</dd>
+    <dt>${t.lugar}</dt><dd${px("sede")}>${esc(t.sede)}</dd>
+    <dt>${t.cuota}</dt><dd><b data-px="${lang === "es" ? "cuota" : "cuota-en"}">${esc(t.cuotaV)}</b></dd>
   </dl>
-  <p><a class="btn" href="/#inscripcion">Empezar mi inscripción</a></p>
+  <p><a class="btn" href="${t.destino}">${t.empezar}</a></p>
 </div>
-<section><h2>Qué necesitas para competir</h2>
-<ul class="lista">
-  <li>Ser socio de El Gran Bartender. Hacerte socio es gratis: creas tu cuenta y el equipo la aprueba.</li>
-  <li>Tener tu ficha de competidor completa. Así ya tenemos tus datos y solo te pedimos lo que falta para esta edición.</li>
-  <li>Enviar la solicitud de la edición.</li>
-</ul>
-<p class="nota">Enviar la solicitud no asegura la plaza: las plazas son limitadas y las confirma la organización.</p>
+<section><h2>${t.hNecesitas}</h2>
+<ul class="lista">${t.necesitas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+<p class="nota">${esc(t.nota)}</p>
 </section>
-<section><h2>Cómo te inscribes</h2>
-<ol class="pasos">
-  <li><b>Crea tu cuenta de socio</b><span>Con tu nombre, tu email y una contraseña.</span></li>
-  <li><b>Completa tu ficha</b><span>Tu trayectoria, tus competiciones y la categoría en la que compites.</span></li>
-  <li><b>Envía la solicitud de la edición</b><span>Una persona del equipo te responde con los datos de pago y las bases.</span></li>
-</ol>
-<p><a class="btn" href="/#inscripcion">Empezar mi inscripción</a> <a class="lnk" href="/#inscripcion">Ya soy socio, entrar</a></p>
+<section><h2>${t.hPasos}</h2>
+<ol class="pasos">${t.pasos.map(([a, b2]) => `<li><b>${esc(a)}</b><span>${esc(b2)}</span></li>`).join("")}</ol>
+<p><a class="btn" href="${t.destino}">${t.empezar}</a> <a class="lnk" href="${t.destino}">${t.entrar}</a></p>
 </section>
-<section><h2>Dos categorías</h2>
-<div class="cajas">
-  <article><h3>Clásico</h3><p>Cócteles de autoría propia y técnica depurada.</p></article>
-  <article><h3>Flair</h3><p>Coctelería acrobática: malabares con botellas y shakers al ritmo de la música.</p></article>
-</div>
+<section><h2>${t.hCat}</h2>
+<div class="cajas">${t.cats.map(([a, b2]) => `<article><h3>${esc(a)}</h3><p>${esc(b2)}</p></article>`).join("")}</div>
 </section>
-<section><h2>Premios</h2>
-<p>Como referencia, en Ibiza 2025 el Clásico repartió 1.000 €, 500 € y 300 € entre los tres primeros, y el Flair 2.000 €, 1.000 €, 700 €, 300 € y 150 € entre los cinco primeros. Los premios de 2027 se confirmarán más adelante.</p>
+<section><h2>${t.hPremios}</h2>
+<p>${esc(t.premios)}</p>
 </section>
-<section><h2>Preguntas frecuentes</h2>
-<div class="faq">
-  <details><summary>¿Cuánto cuesta competir?</summary><p>La cuota de inscripción es de <span data-px="cuota">${esc(proxCuota)}</span>.</p></details>
-  <details><summary>¿Cómo se paga?</summary><p>Cuando envías la solicitud, una persona del equipo te responde con los datos de pago y las bases.</p></details>
-  <details><summary>¿Puede competir gente de fuera de España?</summary><p>Sí. En las ediciones anteriores han competido bartenders de ${CF.paises} países.</p></details>
-  <details><summary>¿Dónde está el reglamento?</summary><p>Lo estamos preparando y lo publicaremos aquí muy pronto.</p></details>
-  <details><summary>Tengo otra pregunta</summary><p>Escríbenos desde el <a href="/#contacto">formulario de contacto</a> o a <a href="mailto:${esc(org.email)}">${esc(org.email)}</a>.</p></details>
-</div>
+<section><h2>${t.hFaq}</h2>
+<div class="faq">${t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join("")}</div>
 </section>
 </main>
-${pie}
+${pie(lang)}
 <script src="/js/paginas.js" defer></script>
 </body>
 </html>
 `;
 }
 
-function paginaMarcas() {
-  const url = `${SITE}/marcas/`;
-  const desc = `Pon tu marca en la barra de El Gran Bartender: ${CF.bartenders} bartenders de ${CF.paises} países, ${CF.ediciones} ediciones y entre 500 y 900 personas de público en cada una.`;
-  const opcion = (v) => `<option value="${esc(v)}">${esc(v)}</option>`;
-  return `${cabeza({ url, titulo: "Para marcas · Patrocina El Gran Bartender Spain", desc, og: "Pon tu marca en la barra · El Gran Bartender Spain", ld: { "@context": "https://schema.org", "@graph": [org, migas("Para marcas", url)] } })}
-${cuerpoAbre("Para marcas")}
-<p class="urg">Estamos cerrando marcas para la III edición de Ibiza</p>
-<h1>Pon tu marca en la barra</h1>
-<p class="lead">El Gran Bartender reúne a bartenders de varios países delante del público y de un jurado profesional. Tu marca está en el vaso, en la barra y en las manos de quien compite.</p>
-<p><a class="btn" href="#formulario">Quiero participar</a></p>
-<section><h2>En cifras</h2>
-<div class="cifras">
-  <div><b>${CF.bartenders}</b><span>bartenders distintos han competido</span></div>
-  <div><b>${CF.paises}</b><span>países de origen</span></div>
-  <div><b>${CF.ediciones}</b><span>ediciones celebradas</span></div>
-  <div><b>${CF.marcas.length}</b><span>marcas nos han acompañado</span></div>
-  <div><b>500–900</b><span>personas de público en cada edición (datos de la organización)</span></div>
-  <div><b>2.501</b><span>seguidores en Instagram (diciembre de 2026)</span></div>
-</div>
+function paginaMarcas(lang) {
+  const t = T[lang].marcas, url = `${SITE}${RUTAS[lang].marcas}`, f = t.f;
+  return `${cabeza({ lang, url, alt: { es: RUTAS.es.marcas, en: RUTAS.en.marcas }, titulo: t.titulo, desc: t.desc, og: t.og, ld: { "@context": "https://schema.org", "@graph": [org, migas(lang, t.miga, url)] } })}
+${cuerpoAbre(lang, t.miga, RUTAS[otra(lang)].marcas)}
+<p class="urg">${esc(t.urg)}</p>
+<h1>${esc(t.h1)}</h1>
+<p class="lead">${esc(t.lead)}</p>
+<p><a class="btn" href="#formulario">${t.cta}</a></p>
+<section><h2>${t.hCifras}</h2>
+<div class="cifras">${t.cifras.map(([n, x]) => `<div><b>${n}</b><span>${esc(x)}</span></div>`).join("")}</div>
 </section>
-<section><h2>Formas de participar</h2>
-<div class="cajas">
-  <article><h3>Tu producto en la competición</h3><p>Los bartenders compiten con tus productos y tu marca aparece en la barra durante el evento.</p></article>
-  <article><h3>Reto o cóctel de marca</h3><p>Un reto con tu producto como protagonista: los participantes crean y el público lo ve.</p></article>
-  <article><h3>Premios y material</h3><p>Ofrece un premio, equipamiento o experiencia para los ganadores de Clásico y Flair.</p></article>
-  <article><h3>Presencia en el evento</h3><p>Visibilidad en el espacio de la competición y en nuestros canales antes y después.</p></article>
-</div>
-<p class="destaca">Al terminar cada edición te enviamos un <strong>informe para tu marca</strong>: participación, fotos y vídeos con tu producto y resultados en redes.</p>
+<section><h2>${t.hFormas}</h2>
+<div class="cajas">${t.formas.map(([a, b2]) => `<article><h3>${esc(a)}</h3><p>${esc(b2)}</p></article>`).join("")}</div>
+<p class="destaca">${t.informe}</p>
 </section>
-<section><h2>Marcas que han acompañado la barra</h2>
+<section><h2>${t.hMarcas}</h2>
 <ul class="marcas">${CF.marcas.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
 </section>
-<section><h2>Cómo funciona</h2>
-<ol class="pasos">
-  <li><b>Cuéntanos quién eres</b><span>Rellena el formulario con tu marca y lo que te interesa.</span></li>
-  <li><b>Te proponemos un formato</b><span>Una persona del equipo te contesta y ajustamos la propuesta a tu marca.</span></li>
-  <li><b>Confirmamos tu plaza</b><span>Cerramos los detalles y tu marca entra en la edición.</span></li>
-</ol>
+<section><h2>${t.hPasos}</h2>
+<ol class="pasos">${t.pasos.map(([a, b2]) => `<li><b>${esc(a)}</b><span>${esc(b2)}</span></li>`).join("")}</ol>
 </section>
-<section id="formulario"><h2>Hablemos de tu marca</h2>
-<form id="fm" class="form" novalidate>
+<section id="formulario"><h2>${t.hForm}</h2>
+<form id="fm" class="form" novalidate data-lang="${lang}">
   <div class="cols">
-    <label>Marca o empresa *<input name="marca" required autocomplete="organization"></label>
-    <label>Web o Instagram<input name="sitio" autocomplete="url" placeholder="www.tumarca.com o @tumarca"></label>
-    <label>Tu nombre *<input name="nombre" required autocomplete="name"></label>
-    <label>Email *<input name="email" type="email" required autocomplete="email"></label>
-    <label>Teléfono (opcional)<input name="tel" type="tel" autocomplete="tel"></label>
-    <label>¿Qué te interesa?<select name="interes"><option value="">Aún no lo sé, proponedme</option>${["Producto en la competición", "Reto o cóctel de marca", "Premios y material", "Presencia en el evento"].map(opcion).join("")}</select></label>
+    <label>${f.marca} *<input name="marca" required autocomplete="organization"></label>
+    <label>${f.sitio}<input name="sitio" autocomplete="url" placeholder="${esc(f.sitioPh)}"></label>
+    <label>${f.nombre} *<input name="nombre" required autocomplete="name"></label>
+    <label>${f.email} *<input name="email" type="email" required autocomplete="email"></label>
+    <label>${f.tel}<input name="tel" type="tel" autocomplete="tel"></label>
+    <label>${f.interes}<select name="interes"><option value="">${esc(f.nolose)}</option>${t.interes.map((v, i) => `<option value="${esc(T.es.marcas.interes[i])}">${esc(v)}</option>`).join("")}</select></label>
   </div>
-  <label>Tu mensaje (opcional)<textarea name="mensaje" rows="4" maxlength="2000"></textarea></label>
+  <label>${f.msg}<textarea name="mensaje" rows="4" maxlength="2000"></textarea></label>
   <input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <label class="chk"><input type="checkbox" name="ok" required><span>He leído la <a href="/#privacidad">política de privacidad</a> y acepto que se usen estos datos para responderme. *</span></label>
-  <button class="btn" type="submit">Enviar</button>
+  <label class="chk"><input type="checkbox" name="ok" required><span>${f.ok} *</span></label>
+  <button class="btn" type="submit">${f.enviar}</button>
   <p id="fst" role="status" aria-live="polite"></p>
 </form>
 </section>
 </main>
-${pie}
+${pie(lang)}
 <script src="/js/paginas.js" defer></script>
 </body>
 </html>
 `;
 }
 
-for (const [dir, html2] of [["inscripcion", paginaInscripcion()], ["marcas", paginaMarcas()]]) {
+// 4. Portada en inglés (/en/): la misma portada, traducida al generar con el diccionario de js/en.js.
+function traductor() {
+  const c = { window: {}, document: { readyState: "complete", getElementById: () => null, querySelector: () => null, title: "" }, location: { search: "", hash: "" }, MutationObserver: function () { this.disconnect = () => {}; this.observe = () => {}; }, URLSearchParams, history: {} };
+  c.window = c;
+  vm.createContext(c);
+  vm.runInContext(read("js/en.js"), c);
+  if (typeof c.__tr !== "function") throw new Error("No encuentro la función de traducción en js/en.js");
+  return c.__tr;
+}
+function portadaEn() {
+  const tr = traductor();
+  const des = (t) => t.replace(/&nbsp;/g, "\u00a0").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const enc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\u00a0/g, "&nbsp;");
+  const encA = (t) => enc(t).replace(/"/g, "&quot;");
+  let h = html;
+  const ini = h.indexOf("<body"), cab = h.slice(0, ini);
+  let cuerpo = h.slice(ini);
+  // Cuerpo: se traducen los textos y los atributos visibles; los <script> y <style> se dejan igual.
+  const trozos = cuerpo.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<textarea[\s\S]*?<\/textarea>|<[^>]+>)/);
+  cuerpo = trozos.map((x) => {
+    if (!x) return x;
+    if (x.startsWith("<script") || x.startsWith("<style")) return x;
+    if (x.startsWith("<textarea")) return x;
+    if (x.startsWith("<")) return x.replace(/\s(placeholder|aria-label|title|alt)="([^"]*)"/g, (m, a, v) => ` ${a}="${encA(tr(des(v)))}"`);
+    return enc(tr(des(x)));
+  }).join("");
+  cuerpo = cuerpo
+    .replace(/(<button type="button" class="lgb" id="lgb")[^>]*>[^<]*<\/button>/, '$1 aria-label="ES: Cambiar a español" title="Español" lang="es">ES</button>')
+    .replace(/href="\/inscripcion\/"/g, 'href="/en/registration/"').replace(/href="\/marcas\/"/g, 'href="/en/brands/"');
+  let c2 = cab
+    .replace('<html lang="es">', '<html lang="en">')
+    .replace(/<title>([^<]*)<\/title>/, (m, v) => `<title>${enc(tr(des(v)))}</title>`)
+    .replace(/(<meta (?:name|property)="(?:description|og:title|og:description|twitter:title|twitter:description)" content=")([^"]*)"/g, (m, a, v) => `${a}${encA(tr(des(v)))}"`)
+    .replace('<meta property="og:locale" content="es_ES">', '<meta property="og:locale" content="en_GB">')
+    .replace(`<meta property="og:url" content="${SITE}/">`, `<meta property="og:url" content="${SITE}/en/">`)
+    .replace(`<link rel="canonical" href="${SITE}/">`, `<link rel="canonical" href="${SITE}/en/">`)
+    .replace("<head>", '<head>\n<script>window.GB_LANG="en"</script>');
+  if (!c2.includes(`${SITE}/en/">`) || !c2.includes('lang="en"')) throw new Error("No he podido preparar la cabecera de /en/");
+  return c2 + cuerpo;
+}
+
+const SALIDAS = [
+  ["inscripcion", paginaInscripcion("es")], ["marcas", paginaMarcas("es")],
+  ["en/registration", paginaInscripcion("en")], ["en/brands", paginaMarcas("en")], ["en", portadaEn()],
+];
+for (const [dir, html2] of SALIDAS) {
   fs.mkdirSync(path.join(ROOT, dir), { recursive: true });
   fs.writeFileSync(path.join(ROOT, dir, "index.html"), html2);
 }
-
 const hoy = new Date().toISOString().slice(0, 10);
-const urls = [`${SITE}/`, `${SITE}/inscripcion/`, `${SITE}/marcas/`, ...pages.map((p) => `${SITE}/ediciones/${p.slug}/`)];
+const urls = [`${SITE}/`, `${SITE}/inscripcion/`, `${SITE}/marcas/`, `${SITE}/en/`, `${SITE}/en/registration/`, `${SITE}/en/brands/`, ...pages.map((p) => `${SITE}/ediciones/${p.slug}/`)];
 fs.writeFileSync(path.join(ROOT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${hoy}</lastmod>\n  </url>`).join("\n")}
