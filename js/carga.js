@@ -6,7 +6,17 @@
   var SUPABASE = "https://qnnfoorueekyjvvsuwwy.supabase.co";
   var CLAVE_PUBLICA = "sb_publishable_XrpbxcZYlcMWLZTxDnc8iQ_DXErXKug";
   var COPIA = "gb_web";
-  var SCRIPTS = ["js/qr.js", "js/app.js", "js/sete.js", "js/inscripcion.js", "js/en.js", "js/portada-pausa.js"];
+  // Huellas de cada archivo: las escribe scripts/generar-ediciones.mjs. Cambian solo cuando cambia el archivo,
+  // así el navegador puede guardar el código un año (ver vercel.json) y bajar solo lo nuevo tras publicar.
+  var V = {"js/app.js":"9e6c87e668","js/en.js":"54a9fc95ec","js/inscripcion.js":"9f45bd840c","js/portada-pausa.js":"5d487d4ee6","js/qr.js":"203b66f2ca","js/sete.js":"05205ebad6"};
+  var EN = window.GB_LANG === "en";
+  // El diccionario de inglés (en.js) solo hace falta en la versión en inglés (/en/).
+  var SCRIPTS = ["js/qr.js", "js/app.js", "js/sete.js", "js/inscripcion.js"].concat(EN ? ["js/en.js"] : []).concat(["js/portada-pausa.js"]);
+
+  // Botón EN/ES: lleva a la otra versión de la página. Los enlaces viejos con ?lang=en van a /en/.
+  if (!EN && /[?&]lang=en(&|$)/.test(location.search)) { location.replace("/en/" + location.hash); return; }
+  var botonIdioma = document.getElementById("lgb");
+  if (botonIdioma) botonIdioma.addEventListener("click", function () { location.href = (EN ? "/" : "/en/") + location.hash; });
   var arrancada = false;
 
   function arrancar(contenido) {
@@ -15,7 +25,7 @@
     window.GB_CONTENIDO = contenido || {};
     SCRIPTS.forEach(function (src) {
       var script = document.createElement("script");
-      script.src = src;
+      script.src = V[src] ? src + "?v=" + V[src] : src;
       script.async = false; // respeta el orden: app.js antes que los demás
       if (src === "js/sete.js") script.id = "sete-js";
       document.body.appendChild(script);

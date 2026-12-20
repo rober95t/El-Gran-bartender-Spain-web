@@ -18,10 +18,14 @@ La web tiene dos partes que se tratan distinto:
 ## Cómo está hecha hoy
 
 - Alojada en **Vercel**; cada cambio en `main` se publica solo. El dominio también está comprado en Vercel (Vercel DNS, con SPF `v=spf1 -all` y DMARC `p=quarantine`).
-- Una sola página (`index.html`) con los estilos dentro. Scripts en `js/`: `app.js` (datos de ediciones, comunidad, panel y textos legales), `inscripcion.js`, `en.js` (diccionario inglés), `sete.js` (retoques), `qr.js`, `portada-pausa.js`.
+- Una sola página (`index.html`) con los estilos dentro. Scripts en `js/`: `app.js` (datos de ediciones, comunidad, panel y textos legales), `inscripcion.js`, `en.js` (diccionario inglés; solo se carga en `/en/`; el botón EN/ES y la redirección de `?lang=en` están en `carga.js`), `sete.js` (retoques), `qr.js`, `portada-pausa.js`.
 - Funciones de servidor: `/api/contact` (correo con Resend y límite anti-spam), `/api/login` (portero: 4 fallos = 15 min de espera, después bloqueo de 1 día y aviso por email) y `/api/wallet` (carnet para Wallet).
 - `middleware.js`: **la web está en obras, bloqueada con contraseña** (variable `SITE_PASSWORD` en Vercel). No quitar el bloqueo sin que ROBER lo pida.
-- Cabeceras de seguridad y CSP en `vercel.json`.
+- Cabeceras de seguridad y CSP en `vercel.json`. Los archivos de `js/` y `css/` se guardan en caché un año (`immutable`): por eso SIEMPRE se enlazan con huella (`?v=…`).
+- **Huellas (`?v=…`):** las pone `node scripts/generar-ediciones.mjs` (en `index.html`, en el objeto `V` de `js/carga.js` y en las páginas generadas). Si cambias cualquier archivo de `js/` o `css/`, vuelve a generar antes de subir, o los visitantes seguirán con la versión vieja. Nunca enlaces un `.js` o `.css` sin pasar por ahí.
+- **Fotos:** cada `.jpg` de las galerías tiene dos copias WebP: `X.s.webp` (480 px, miniatura) y `X.webp` (hasta 1600 px, la que se abre en grande). Se crean con `python3 scripts/fotos-webp.py`, que también escribe `fotos-medidas.json` (ancho y alto, para que la página no salte). Los JPG originales no se tocan. Si añades fotos, ejecútalo y después vuelve a generar.
+- **Vídeos de la portada:** no se descargan hasta que la página ha cargado (`preload="none"` + póster WebP); con ahorro de datos, conexión lenta o «reducir movimiento» se quedan en el póster.
+- **Banderas:** locales en `flags/<código>.webp` (80×60, sacadas de flag-icons 7.5.0, licencia MIT en `flags/`). Ya no se usa flagcdn.com.
 - **Contenido del panel:** lo que el organizador cambia (ediciones y próxima edición) se guarda en la tabla `contenido_web` y las fotos en Storage (`fotos-panel`). `js/carga.js` lo lee primero y después carga el resto de scripts (`window.GB_CONTENIDO`). Las páginas estáticas de cada edición NO lo leen: para que salga ahí, hay que pasar esos cambios a `js/app.js` y regenerar.
 - **Páginas de cada edición** (`/ediciones/<edición>/`) y `sitemap.xml`: se generan con `node scripts/generar-ediciones.mjs` a partir de los datos de `js/app.js` y del ld+json de `index.html`. Tras cambiar datos de una edición, vuelve a ejecutarlo y sube también las páginas. Estilos en `css/edicion.css`.
 - **Páginas `/inscripcion/` y `/marcas/`:** las genera el mismo script. Las cifras se calculan ejecutando el código de la portada (`js/app.js`) con un `document` de mentira; si el script falla tras tocar `app.js`, revisa la función `cifras()`. `js/paginas.js` pone la próxima edición desde `contenido_web` y envía el formulario de marcas a `/api/contact`. La portada abre los textos legales con `/#privacidad`, `/#legal` y `/#cookies`.
@@ -36,10 +40,10 @@ La web tiene dos partes que se tratan distinto:
 Hay dos auditorías de diciembre de 2026 (una de 16 ideas y otra de un amigo, con 45 puntos). Están en la Biblioteca EGB del proyecto. Se trabaja por fases y en este orden:
 
 1. ✅ **Reglas de Supabase** (RLS + triggers, 19/12), precio (72,60 €) y región. ⏳ Falta: **textos legales** (los revisa un profesional) y canal único de inscripción.
-2. ✅ **Quitar lo que engaña** (PR 20 y 21, 19/12): aviso de «versión de prueba», copia de mensajes en el navegador, panel que decía «ya se ve en la web», inscripción que salía «recibida» sin guardarse. ⏳ En marcha: el panel guarda en la base de datos (`supabase/contenido_web_19dic.sql`).
-3. **Blindaje.** ✅ CSP, límite anti-spam, portero de contraseñas, SPF y DMARC. ⏳ En marcha: número de socio por la base de datos y límite de intentos del QR (`supabase/blindaje_socios_19dic.sql`). Falta: sesión en cookie en lugar de `localStorage`, CSP sin `unsafe-inline` y validación en servidor.
-4. ⏳ Páginas reales por edición (PR de páginas de edición, en revisión) y por sección; inglés en `/en/` con `hreflang`.
-5. Velocidad: vídeos, reparto del código, caché e imágenes.
+2. ✅ **Quitar lo que engaña** (PR 20 y 21, 19/12): aviso de «versión de prueba», copia de mensajes en el navegador, panel que decía «ya se ve en la web», inscripción que salía «recibida» sin guardarse. ✅ El panel guarda en la base de datos (PR 25).
+3. **Blindaje.** ✅ CSP, límite anti-spam, portero de contraseñas, SPF y DMARC, número de socio por la base de datos y límite de intentos del QR (PR 24). Falta: sesión en cookie en lugar de `localStorage`, CSP sin `unsafe-inline` y validación en servidor.
+4. ✅ Páginas reales por edición (PR 23), `/inscripcion/` y `/marcas/` (PR 26), inglés en `/en/` con `hreflang` (PR 27) y tanda rápida (PR 28).
+5. ⏳ Velocidad: vídeos, fotos WebP, caché con huellas, diccionario solo en `/en/` y banderas locales (PR de velocidad).
 6. Orden del código y accesibilidad.
 
 Antes de cualquier tarea, di a qué fase o punto de la auditoría corresponde. Si no corresponde a ninguno, pregunta antes de hacerla.
