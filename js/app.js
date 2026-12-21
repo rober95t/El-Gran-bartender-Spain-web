@@ -80,7 +80,7 @@ function gbMerge(){var E=(window.GB_CONTENIDO||{}).ediciones;if(!E)return;var G=
 window.gbMerge=gbMerge;gbMerge();
 var REG=[];
 function fill(id,a,g){document.getElementById(id).innerHTML=a.map(function(e,i){var k=REG.push(e)-1;e.g=g;
- return '<div class="ed rv" tabindex="0" role="button" data-k="'+k+'" style="--i:'+i+'"><b>'+esc(e.n)+'</b><h3>'+esc(e.c)+(e.v?' · '+esc(e.v):'')+'</h3>'+(e.f?'<p class="dt">'+esc(e.f)+'</p>':'')+'<dl>'+(e.cl?'<dt>Campeón Clásico</dt><dd>'+esc(e.cl)+'</dd>':'')+(e.fl?'<dt>Campeón Flair</dt><dd>'+esc(e.fl)+'</dd>':'')+'</dl><span class="more">Ver competidores y fotos →</span></div>'}).join("")}
+ return '<div class="ed rv" data-k="'+k+'" style="--i:'+i+'"><b id="edn-'+k+'">'+esc(e.n)+'</b><h3 id="edt-'+k+'">'+esc(e.c)+(e.v?' · '+esc(e.v):'')+'</h3>'+(e.f?'<p class="dt">'+esc(e.f)+'</p>':'')+'<dl>'+(e.cl?'<dt>Campeón Clásico</dt><dd>'+esc(e.cl)+'</dd>':'')+(e.fl?'<dt>Campeón Flair</dt><dd>'+esc(e.fl)+'</dd>':'')+'</dl><button type="button" class="more" id="edm-'+k+'" aria-labelledby="edm-'+k+' edn-'+k+' edt-'+k+'">Ver competidores y fotos →</button></div>'}).join("")}
 fill("eds1",A,"Asturias");fill("eds2",I,"Ibiza");fill("eds3",M,"Mini Gran Bartender");
 var dlg=document.getElementById("dlg"),dc=document.getElementById("dc");
 /* Dirección de la página propia de cada edición (la genera scripts/generar-ediciones.mjs) */
@@ -92,7 +92,7 @@ function openEd(k){var e=REG[k],h='<h3 id="dtl">Edición '+esc(e.n)+' · '+esc(e
  h+=(e.fotos&&e.fotos.length)?'<div class="gal">'+e.fotos.map(function(f){var c=f[1]||"";return '<figure><img'+(f[2]?' style="object-position:'+esc(f[2])+'"':'')+fa(f[0])+' alt="'+esc(c||'Foto de la edición '+e.n)+'" loading="lazy">'+(c?'<figcaption>'+esc(c)+'</figcaption>':'')+'</figure>'}).join("")+'</div>':'<p class="dm">Las fotos de esta edición se añadirán próximamente.</p>';
  dc.innerHTML=h;dlg.showModal()}
 document.getElementById("ediciones").addEventListener("click",function(ev){var c=ev.target.closest(".ed");if(c)openEd(+c.dataset.k)});
-document.getElementById("ediciones").addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var c=ev.target.closest(".ed");if(c){ev.preventDefault();openEd(+c.dataset.k)}}});
+
 
 /* Fotos de las galerías: se sirven copias WebP (X.s.webp pequeña para la cuadrícula, X.webp grande para ampliar),
    creadas con scripts/fotos-webp.py. Las medidas (fotos-medidas.json) evitan saltos al abrir una galería.
@@ -198,7 +198,7 @@ var pan=document.getElementById("wpan"),chips=document.getElementById("wchips"),
 function mk(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
 var maps=[];
 function build(id,k){var svg=document.getElementById(id),m={els:{},pins:{}};
- WM.forEach(function(w){var on=!!by[w[0]],p=mk("path",{d:w[1],"class":"ld"+(on?" on":"")});if(on){p.setAttribute("data-c",w[0]);p.setAttribute("tabindex","0");p.setAttribute("role","button");p.setAttribute("aria-label",es[w[0]]||w[0])}svg.appendChild(p);m.els[w[0]]=p});
+ WM.forEach(function(w){var on=!!by[w[0]],p=mk("path",{d:w[1],"class":"ld"+(on?" on":"")});if(on)p.setAttribute("data-c",w[0]);svg.appendChild(p);m.els[w[0]]=p});
  rows.forEach(function(r){var c=cent[r[0]];if(!c)return;var rad=(3+Math.min(4,Math.sqrt(r[1])*.7))*k;svg.appendChild(mk("circle",{cx:c[0],cy:c[1],r:rad,"class":"pr","style":"stroke-width:"+1.6*k}));var pn=mk("circle",{cx:c[0],cy:c[1],r:rad,"class":"pin","data-c":r[0],"style":"stroke-width:"+1.4*k});svg.appendChild(pn);m.pins[r[0]]=pn});
  svg.addEventListener("click",onC);svg.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();onC(ev)}});
  svg.addEventListener("mouseover",function(ev){var t=ev.target.closest("[data-c]");if(t&&window.matchMedia("(hover:hover)").matches)sel(t.getAttribute("data-c"))});
@@ -227,11 +227,15 @@ function show(g){[].forEach.call(document.querySelectorAll(".world .sel"),functi
  g.src.forEach(function(e){var p=document.createElement("p");var nn=/^\d|^[IVX]+$/.test(e.n);
   p.innerHTML=(nn?'<span>Edición</span> '+esc(e.n):'<span>'+esc(e.n)+'</span> · <span>Mini Gran Bartender</span>')+(e.c!==g.k?' · <span>'+esc(e.c)+'</span>':'')+(e.v?' · <span>'+esc(e.v)+'</span>':'')+' · <span>'+esc(e.f)+'</span>';pan.appendChild(p)})}
 G.forEach(function(g){var x=PX(g.lon),y=PY(g.lat);
- var r=mk("circle",{cx:x,cy:y,r:g.k==="Ibiza"?.45:1.05,"class":"ven","data-v":g.k,tabindex:"0",role:"button","aria-label":g.k});
+ var r=mk("circle",{cx:x,cy:y,r:g.k==="Ibiza"?.45:1.05,"class":"ven","data-v":g.k});
  var pr=mk("circle",{cx:x,cy:y,r:g.k==="Ibiza"?.45:1.05,"class":"vr"});
  var t=mk("text",{x:x+g.dx,y:y+g.dy,"class":"vl","text-anchor":g.an});t.textContent=g.k;
  gl.appendChild(pr);gl.appendChild(r);gl.appendChild(t);
- r.addEventListener("click",function(){show(g)});r.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();show(g)}})});
+ r.addEventListener("click",function(){show(g)})});
+/* botones de las sedes: lo mismo que pulsar los puntos del mapa, pero se pueden usar con el dedo, el teclado o un lector de pantalla */
+var ch=document.getElementById("wchips");if(ch){var vb=document.createElement("div");vb.className="wc wven";vb.innerHTML='<span>Sedes de las ediciones:</span>';
+ G.forEach(function(g){var b=document.createElement("button");b.type="button";b.textContent=g.k;b.addEventListener("click",function(){show(g)});vb.appendChild(b)});
+ ch.parentNode.insertBefore(vb,ch.nextSibling)}
 window.WVEN=show;window.WG=G;
 })();
 
@@ -708,20 +712,20 @@ function rank(k){var R={},LS=k==="f"?["compF","compQ"]:["comp","otros"],CH=k==="
  var DN={"carlos valle":"Carlos Valle","saul llata":"Saúl Llata","javier diaz":"Javier Díaz"};Object.keys(R).forEach(function(k){if(DN[k])R[k].name=DN[k]});
  var L=Object.keys(R).map(function(k){return R[k]}).sort(function(a,b){return b.eds.length-a.eds.length||a.name.localeCompare(b.name,"es")});
  var NW=L.filter(function(o){return o.wins}).length,TR='<svg class="tr" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M7 3h10v2h3v3c0 2.2-1.8 4-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8C5.8 12 4 10.2 4 8V5h3V3Zm-1 4v1c0 1.1.9 2 2 2V7H6Zm12 0h-2v3c1.1 0 2-.9 2-2V7Z"/></svg>';
- return '<h4 style="margin:20px 0 4px">Quién ha competido en '+CN+'</h4><p class="dm" style="margin:0 0 12px">'+L.length+' bartenders, ordenados por el número de ediciones de El Gran Bartender en las que han competido.</p><div class="rkf"><button type="button" class="on" data-f="all">Todos · '+L.length+'</button><button type="button" data-f="win">'+TR+' Campeones · '+NW+'</button></div><ol class="rk">'+L.map(function(o){var n=o.eds.length,w=o.wins?o.wins.length:0;return '<li'+(w?' class="win"':'')+' tabindex="0" role="button" aria-expanded="false" data-k="'+esc(o.key)+'"><span class="rn">'+n+'</span><div><b>'+esc(o.name)+'</b>'+(o.cc?' <em>'+esc(o.cc)+'</em>':'')+(w?'<span class="wb">'+TR+(w>1?w+"× campeón":"Campeón")+'</span>':'')+'<small>'+(n===1?"1 edición":n+" ediciones")+' · '+o.eds.map(esc).join(", ")+'</small>'+(w?'<small class="wl">Ganó en: '+o.wins.map(esc).join(", ")+'</small>':'')+'<span class="hv">Ver posiciones ▾</span></div></li>'}).join("")+'</ol>'}
+ return '<h4 style="margin:20px 0 4px">Quién ha competido en '+CN+'</h4><p class="dm" style="margin:0 0 12px">'+L.length+' bartenders, ordenados por el número de ediciones de El Gran Bartender en las que han competido.</p><div class="rkf"><button type="button" class="on" data-f="all">Todos · '+L.length+'</button><button type="button" data-f="win">'+TR+' Campeones · '+NW+'</button></div><ol class="rk">'+L.map(function(o){var n=o.eds.length,w=o.wins?o.wins.length:0;return '<li'+(w?' class="win"':'')+' data-k="'+esc(o.key)+'"><span class="rn">'+n+'</span><div><b>'+esc(o.name)+'</b>'+(o.cc?' <em>'+esc(o.cc)+'</em>':'')+(w?'<span class="wb">'+TR+(w>1?w+"× campeón":"Campeón")+'</span>':'')+'<small>'+(n===1?"1 edición":n+" ediciones")+' · '+o.eds.map(esc).join(", ")+'</small>'+(w?'<small class="wl">Ganó en: '+o.wins.map(esc).join(", ")+'</small>':'')+'<button type="button" class="hv" aria-expanded="false">Ver posiciones ▾</button></div></li>'}).join("")+'</ol>'}
 function openCat(k){var o=INFO[k],st=stats(k),ph=photos(k);
  var h='<h3 id="dtl">'+o.t+'</h3><div class="catd">'+o.d.map(function(p){return '<p>'+esc(p)+'</p>'}).join("")+'</div><div class="kp" style="margin:16px 0"><div><b>'+st.n+'</b><span>bartenders</span></div><div><b>'+st.eds+'</b><span>ediciones con esta categoría</span></div><div><b>'+st.ch+'</b><span>campeones distintos</span></div></div>';
  h+=rank(k);
  h+='<h4>La categoría en imágenes</h4>'+(ph.length?'<div class="gal col">'+ph.map(function(x){var c=x.f[1]||"";return '<figure><img'+(x.f[2]?' style="object-position:'+esc(x.f[2])+'"':'')+fa(x.f[0])+' alt="'+esc(c)+'" loading="lazy"></figure>'}).join("")+'</div>':'<p class="dm">Pronto añadiremos fotos.</p>');
  h+='<p class="dm" style="margin-top:12px">Toca una foto para verla en grande. Los datos salen de las listas publicadas en esta web.</p>';
  dc.innerHTML=h;dlg.showModal()}
-function tg(li){var open=li.classList.toggle("open");li.setAttribute("aria-expanded",open);var d=li.querySelector(".hsw");if(open&&!d){d=document.createElement("div");d.className="hsw";d.innerHTML=hsHtml(li.getAttribute("data-k"));li.querySelector("div").appendChild(d)}var h=li.querySelector(".hv");if(h)h.textContent=open?"Ocultar posiciones ▴":"Ver posiciones ▾"}
+function tg(li){var open=li.classList.toggle("open");var hb=li.querySelector(".hv");if(hb)hb.setAttribute("aria-expanded",open);var d=li.querySelector(".hsw");if(open&&!d){d=document.createElement("div");d.className="hsw";d.innerHTML=hsHtml(li.getAttribute("data-k"));li.querySelector("div").appendChild(d)}var h=li.querySelector(".hv");if(h)h.textContent=open?"Ocultar posiciones ▴":"Ver posiciones ▾"}
 dc.addEventListener("click",function(ev){var fb=ev.target.closest(".rkf button");if(fb){[].forEach.call(fb.parentNode.children,function(x){x.classList.toggle("on",x===fb)});var ol=dc.querySelector(".rk");if(ol)ol.classList.toggle("onlywin",fb.getAttribute("data-f")==="win");return}
  var li=ev.target.closest(".rk>li");if(li)tg(li)});
-dc.addEventListener("keydown",function(ev){if(ev.key!=="Enter"&&ev.key!==" ")return;var li=ev.target.closest&&ev.target.closest(".rk>li");if(li&&ev.target===li){ev.preventDefault();tg(li)}});
+
 var q=document.getElementById("que-es");
 q.addEventListener("click",function(ev){var c=ev.target.closest("[data-cat]");if(c)openCat(c.getAttribute("data-cat"))});
-q.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var c=ev.target.closest("[data-cat]");if(c){ev.preventDefault();openCat(c.getAttribute("data-cat"))}}});
+
 })();
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");var b=e.target.querySelector("[data-n]");if(b)count(b);io.unobserve(e.target)}})},{threshold:.15});
 document.querySelectorAll(".rv").forEach(function(el){io.observe(el)});
