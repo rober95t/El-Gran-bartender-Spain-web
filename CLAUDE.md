@@ -43,8 +43,8 @@ Hay dos auditorías de diciembre de 2026 (una de 16 ideas y otra de un amigo, co
 2. ✅ **Quitar lo que engaña** (PR 20 y 21, 19/12): aviso de «versión de prueba», copia de mensajes en el navegador, panel que decía «ya se ve en la web», inscripción que salía «recibida» sin guardarse. ✅ El panel guarda en la base de datos (PR 25).
 3. **Blindaje.** ✅ CSP, límite anti-spam, portero de contraseñas, SPF y DMARC, número de socio por la base de datos y límite de intentos del QR (PR 24). Falta: sesión en cookie en lugar de `localStorage`, CSP sin `unsafe-inline` y validación en servidor.
 4. ✅ Páginas reales por edición (PR 23), `/inscripcion/` y `/marcas/` (PR 26), inglés en `/en/` con `hreflang` (PR 27) y tanda rápida (PR 28).
-5. ⏳ Velocidad: vídeos, fotos WebP, caché con huellas, diccionario solo en `/en/` y banderas locales (PR de velocidad).
-6. Orden del código y accesibilidad.
+5. ✅ Velocidad: vídeos, fotos WebP, caché con huellas, diccionario solo en `/en/` y banderas locales (PR 29).
+6. ⏳ Accesibilidad (G1 y G2: PR de accesibilidad) y orden del código.
 
 Antes de cualquier tarea, di a qué fase o punto de la auditoría corresponde. Si no corresponde a ninguno, pregunta antes de hacerla.
 
@@ -93,6 +93,9 @@ Antes de cualquier tarea, di a qué fase o punto de la auditoría corresponde. S
 
 ### Accesibilidad y móvil
 - Lo que se pulsa es un `<button>` o un `<a>`. Zona pulsable mínima de 44 px en móvil. Todo se puede usar con teclado.
+- Tarjetas que se pulsan enteras (ediciones): dentro llevan un `<button>` de verdad que cubre toda la tarjeta con `::after`; nunca `div` con `role="button"`. Si el botón dentro de una tarjeta ya abre algo, no añadas además un `keydown` (se abriría dos veces).
+- Los países y sedes del mapa solo responden al ratón; para teclado y dedo están los botones de debajo (`#wchips` y `.wven`).
+- Los estilos de accesibilidad están en el bloque `<style id="accesible">` de `index.html`.
 
 ## Herramientas y equipo
 
