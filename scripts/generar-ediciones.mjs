@@ -288,6 +288,7 @@ const T = {
       cifras: [[CF.bartenders, "bartenders distintos han competido"], [CF.paises, "países de origen"], [CF.ediciones, "ediciones celebradas"], [CF.marcas.length, "marcas nos han acompañado"], ["500–900", "personas de público en cada edición (datos de la organización)"], ["2.501", "seguidores en Instagram (diciembre de 2026)"]],
       hFormas: "Formas de participar",
       formas: [["Tu producto en la competición", "Los bartenders compiten con tus productos y tu marca aparece en la barra durante el evento."], ["Reto o cóctel de marca", "Un reto con tu producto como protagonista: los participantes crean y el público lo ve."], ["Premios y material", "Ofrece un premio, equipamiento o experiencia para los ganadores de Clásico y Flair."], ["Presencia en el evento", "Visibilidad en el espacio de la competición y en nuestros canales antes y después."]],
+      elite: "<strong>Los tres primeros del ranking mundial de Flair han competido en El Gran Bartender.</strong> Roman Zapata, Kirill Rudak y Michael Moreni (ranking WFA, octubre de 2026).",
       informe: "Al terminar cada edición te enviamos un <strong>informe para tu marca</strong>: participación, fotos y vídeos con tu producto y resultados en redes.",
       hMarcas: "Marcas que han acompañado la barra", hPasos: "Cómo funciona",
       pasos: [["Cuéntanos quién eres", "Rellena el formulario con tu marca y lo que te interesa."], ["Te proponemos un formato", "Una persona del equipo te contesta y ajustamos la propuesta a tu marca."], ["Confirmamos tu plaza", "Cerramos los detalles y tu marca entra en la edición."]],
@@ -324,6 +325,7 @@ const T = {
       cifras: [[CF.bartenders, "different bartenders have competed"], [CF.paises, "countries of origin"], [CF.ediciones, "editions held"], [CF.marcas.length, "brands have joined us"], ["500–900", "people in the audience at each edition (organisers' figures)"], ["2,501", "Instagram followers (December 2026)"]],
       hFormas: "Ways to take part",
       formas: [["Your product in the competition", "Bartenders compete with your products and your brand is on the bar during the event."], ["Brand challenge or cocktail", "A challenge with your product as the star: competitors create and the audience watches."], ["Prizes and equipment", "Offer a prize, equipment or an experience for the Classic and Flair winners."], ["Presence at the event", "Visibility at the competition venue and on our channels before and after."]],
+      elite: "<strong>The world's top three Flair bartenders have all competed at El Gran Bartender.</strong> Roman Zapata, Kirill Rudak and Michael Moreni (WFA ranking, October 2026).",
       informe: "After each edition we send you a <strong>report for your brand</strong>: participation, photos and videos with your product, and social media results.",
       hMarcas: "Brands that have been behind the bar", hPasos: "How it works",
       pasos: [["Tell us who you are", "Fill in the form with your brand and what interests you."], ["We suggest a format", "Someone from the team replies and we tailor the proposal to your brand."], ["We confirm your place", "We finalise the details and your brand joins the edition."]],
@@ -424,6 +426,7 @@ ${cuerpoAbre(lang, t.miga, RUTAS[otra(lang)].marcas)}
 <p><a class="btn" href="#formulario">${t.cta}</a></p>
 <section><h2>${t.hCifras}</h2>
 <div class="cifras">${t.cifras.map(([n, x]) => `<div><b>${n}</b><span>${esc(x)}</span></div>`).join("")}</div>
+<p class="destaca">${t.elite}</p>
 </section>
 <section><h2>${t.hFormas}</h2>
 <div class="cajas">${t.formas.map(([a, b2]) => `<article><h3>${esc(a)}</h3><p>${esc(b2)}</p></article>`).join("")}</div>
