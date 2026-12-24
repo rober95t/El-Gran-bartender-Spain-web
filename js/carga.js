@@ -8,7 +8,8 @@
   var COPIA = "gb_web";
   // Huellas de cada archivo: las escribe scripts/generar-ediciones.mjs. Cambian solo cuando cambia el archivo,
   // así el navegador puede guardar el código un año (ver vercel.json) y bajar solo lo nuevo tras publicar.
-  var V = {"js/app.js":"4e59376e9a","js/en.js":"e7760f5844","js/inscripcion.js":"9f45bd840c","js/portada-pausa.js":"5d487d4ee6","js/qr.js":"203b66f2ca","js/sete.js":"e0690bd47c"};
+  var V = {"js/app.js":"fcb1b1097e","js/en.js":"c70d93bca6","js/inscripcion.js":"9f45bd840c","js/mapa-datos.js":"fd8a7c15b2","js/portada-pausa.js":"5d487d4ee6","js/qr.js":"203b66f2ca","js/sete.js":"e0690bd47c"};
+  window.GB_V = V; // js/app.js lo usa para pedir el dibujo del mapa (js/mapa-datos.js) con su huella
   var EN = window.GB_LANG === "en";
   // El diccionario de inglés (en.js) solo hace falta en la versión en inglés (/en/).
   var SCRIPTS = ["js/qr.js", "js/app.js", "js/sete.js", "js/inscripcion.js"].concat(EN ? ["js/en.js"] : []).concat(["js/portada-pausa.js"]);
