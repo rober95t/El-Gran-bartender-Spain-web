@@ -290,7 +290,7 @@ const T = {
       formas: [["Tu producto en la competición", "Los bartenders compiten con tus productos y tu marca aparece en la barra durante el evento."], ["Reto o cóctel de marca", "Un reto con tu producto como protagonista: los participantes crean y el público lo ve."], ["Premios y material", "Ofrece un premio, equipamiento o experiencia para los ganadores de Clásico y Flair."], ["Presencia en el evento", "Visibilidad en el espacio de la competición y en nuestros canales antes y después."]],
       elite: "<strong>Los tres primeros del ranking mundial de Flair han competido en El Gran Bartender.</strong> Roman Zapata, Kirill Rudak y Michael Moreni (ranking WFA, octubre de 2026).",
       informe: "Al terminar cada edición te enviamos un <strong>informe para tu marca</strong>: participación, fotos y vídeos con tu producto y resultados en redes.",
-      hMarcas: "Marcas que han acompañado la barra", hPasos: "Cómo funciona",
+      hPrensa: "En la prensa", hMarcas: "Marcas que han acompañado la barra", hPasos: "Cómo funciona",
       pasos: [["Cuéntanos quién eres", "Rellena el formulario con tu marca y lo que te interesa."], ["Te proponemos un formato", "Una persona del equipo te contesta y ajustamos la propuesta a tu marca."], ["Confirmamos tu plaza", "Cerramos los detalles y tu marca entra en la edición."]],
       hForm: "Hablemos de tu marca",
       f: { marca: "Marca o empresa", sitio: "Web o Instagram", sitioPh: "www.tumarca.com o @tumarca", nombre: "Tu nombre", email: "Email", tel: "Teléfono (opcional)", interes: "¿Qué te interesa?", nolose: "Aún no lo sé, proponedme", msg: "Tu mensaje (opcional)", ok: 'He leído la <a href="/#privacidad">política de privacidad</a> y acepto que se usen estos datos para responderme.', enviar: "Enviar" },
@@ -327,7 +327,7 @@ const T = {
       formas: [["Your product in the competition", "Bartenders compete with your products and your brand is on the bar during the event."], ["Brand challenge or cocktail", "A challenge with your product as the star: competitors create and the audience watches."], ["Prizes and equipment", "Offer a prize, equipment or an experience for the Classic and Flair winners."], ["Presence at the event", "Visibility at the competition venue and on our channels before and after."]],
       elite: "<strong>The world's top three Flair bartenders have all competed at El Gran Bartender.</strong> Roman Zapata, Kirill Rudak and Michael Moreni (WFA ranking, October 2026).",
       informe: "After each edition we send you a <strong>report for your brand</strong>: participation, photos and videos with your product, and social media results.",
-      hMarcas: "Brands that have been behind the bar", hPasos: "How it works",
+      hPrensa: "In the press", hMarcas: "Brands that have been behind the bar", hPasos: "How it works",
       pasos: [["Tell us who you are", "Fill in the form with your brand and what interests you."], ["We suggest a format", "Someone from the team replies and we tailor the proposal to your brand."], ["We confirm your place", "We finalise the details and your brand joins the edition."]],
       hForm: "Let's talk about your brand",
       f: { marca: "Brand or company", sitio: "Website or Instagram", sitioPh: "www.yourbrand.com or @yourbrand", nombre: "Your name", email: "Email", tel: "Phone (optional)", interes: "What interests you?", nolose: "Not sure yet, suggest something", msg: "Your message (optional)", ok: 'I have read the <a href="/#privacidad">privacy policy</a> (in Spanish) and agree to these details being used to reply to me.', enviar: "Send" },
@@ -416,6 +416,15 @@ ${pie(lang)}
 `;
 }
 
+// «En la prensa»: la lista se escribe solo en index.html; aquí se copia (y se traduce) para la página de marcas.
+function prensa(lang) {
+  const m = html.match(/<ul class="press">[\s\S]*?<\/ul>/);
+  if (!m) throw new Error("No encuentro la lista de prensa en index.html");
+  if (lang === "es") return m[0];
+  const tr = traductor();
+  return m[0].replace(/>([^<]+)</g, (x, texto) => `>${tr(texto)}<`);
+}
+
 function paginaMarcas(lang) {
   const t = T[lang].marcas, url = `${SITE}${RUTAS[lang].marcas}`, f = t.f;
   return `${cabeza({ lang, url, alt: { es: RUTAS.es.marcas, en: RUTAS.en.marcas }, titulo: t.titulo, desc: t.desc, og: t.og, ld: { "@context": "https://schema.org", "@graph": [org, migas(lang, t.miga, url)] } })}
@@ -434,6 +443,9 @@ ${cuerpoAbre(lang, t.miga, RUTAS[otra(lang)].marcas)}
 </section>
 <section><h2>${t.hMarcas}</h2>
 <ul class="marcas">${CF.marcas.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>
+</section>
+<section><h2>${t.hPrensa}</h2>
+${prensa(lang)}
 </section>
 <section><h2>${t.hPasos}</h2>
 <ol class="pasos">${t.pasos.map(([a, b2]) => `<li><b>${esc(a)}</b><span>${esc(b2)}</span></li>`).join("")}</ol>

@@ -665,7 +665,19 @@ section.alt+section.sec,.banda+section.sec{padding-top:clamp(48px,8vw,96px)!impo
 </style>
 <style id="carnet3">.gbc .mid{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.gbc .qrc{flex:none;width:68px;height:68px;background:#fff;border-radius:8px;padding:4px;display:block}.gbc .qrc svg{width:100%;height:100%;display:block}.gbc .bt small{text-align:right;line-height:1.35}.gbc .bt .gcat{font-size:.95rem;letter-spacing:.08em;color:#fff}.gbc .t{flex-wrap:wrap}@media(max-width:430px){.gbc .no{font-size:.72rem;letter-spacing:.06em;padding:5px 9px}.gbc{padding:16px}.gbc .qrc{width:60px;height:60px}}
 .vq{font-size:.95rem}.vq dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0}.vq dt{opacity:.7}.vq dd{margin:0;font-weight:700}.vq .ok{color:#067A8F;font-weight:800;font-size:1.15rem}.vq .no2{color:#b3261e;font-weight:800;font-size:1.15rem}</style>
-<style id="mejoras-dic">.pm{grid-template-columns:repeat(2,1fr)}@media(min-width:900px){.pm{grid-template-columns:repeat(3,1fr)}}.pinf{max-width:62ch;margin:18px 0 8px}.cat,.cat[data-cat]{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}.ibox .btn.o{color:var(--ink);border-color:var(--ink);background:transparent}.ibox .btn.o:hover{background:var(--ink);color:var(--bg)}</style>
+<style id="mejoras-dic">
+/* Fila de reels y bloque «En la prensa» (dic. 2026). .press está también en css/edicion.css para /marcas/ */
+.reels{list-style:none;margin:20px 0 0;padding:4px 4px 10px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(168px,1fr);gap:14px;overflow-x:auto;scroll-snap-type:x proximity}
+.reels li{scroll-snap-align:start}.reels a{display:block;text-decoration:none;line-height:1.35}
+.reels .rcv{position:relative;display:block;margin-bottom:10px}.reels img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:14px}
+.reels .rcv i{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(2,14,18,.7);color:#fff;font-style:normal;font-size:.8rem}
+.reels b{display:block;font-family:"Big Shoulders Display","Bricolage Grotesque",sans-serif;font-size:2.1rem;line-height:1;color:var(--teal)}
+.reels small{display:block;font-size:.9rem}.reels .rlk{display:block;font-weight:700;margin:6px 0}.reels .rlk i{font-style:normal}.reels a>span:last-child{font-size:.92rem}.reels a:hover>span:last-child{text-decoration:underline}
+.press{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.press a{display:flex;flex-direction:column;gap:6px;height:100%;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;transition:border-color .2s}
+.press a:hover{border-color:var(--teal)}
+.press .pmd{font-weight:800;color:var(--teal)}.press b{font-size:1.1rem;line-height:1.3}.press small{font-size:.9rem;opacity:.8}.press .pgo{margin-top:auto;padding-top:6px;font-weight:700}
+.pm{grid-template-columns:repeat(2,1fr)}@media(min-width:900px){.pm{grid-template-columns:repeat(3,1fr)}}.pinf{max-width:62ch;margin:18px 0 8px}.cat,.cat[data-cat]{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}.ibox .btn.o{color:var(--ink);border-color:var(--ink);background:transparent}.ibox .btn.o:hover{background:var(--ink);color:var(--bg)}</style>
 <script type="application/ld+json" id="ld-faq">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Qué es El Gran Bartender?","acceptedAnswer":{"@type":"Answer","text":"Una competición de coctelería con dos categorías, Clásico y Flair, que se celebra en un local distinto cada edición, delante del público y de un jurado profesional."}},{"@type":"Question","name":"¿Cuándo y dónde es la próxima edición?","acceptedAnswer":{"@type":"Answer","text":"La III edición de Ibiza será el 27 y 28 de abril de 2027 en Sa Peixateria, en Ibiza ciudad."}},{"@type":"Question","name":"¿Cuánto cuesta competir?","acceptedAnswer":{"@type":"Answer","text":"La cuota de inscripción es de 72,60 € (IVA incl.). El reglamento se está preparando y lo publicaremos aquí muy pronto."}},{"@type":"Question","name":"¿Cómo me inscribo?","acceptedAnswer":{"@type":"Answer","text":"Rellena el formulario de inscripción de la próxima edición. Una persona del equipo te responde con los datos de pago y las bases."}},{"@type":"Question","name":"¿Qué premios hay?","acceptedAnswer":{"@type":"Answer","text":"Como referencia, en Ibiza 2025 el Clásico repartió 1.000 €, 500 € y 300 € entre los tres primeros, y el Flair 2.000 €, 1.000 €, 700 €, 300 € y 150 € entre los cinco primeros. Los premios de 2027 se confirmarán más adelante."}},{"@type":"Question","name":"¿Puede competir gente de fuera de España?","acceptedAnswer":{"@type":"Answer","text":"Sí. En las ediciones anteriores han competido bartenders de 18 países. Mira el mapa."}},{"@type":"Question","name":"Quiero ir a verlo, ¿qué hago?","acceptedAnswer":{"@type":"Answer","text":"Escríbenos desde el formulario eligiendo «Quiero ir a verlo» y te avisamos con los detalles."}},{"@type":"Question","name":"Soy una marca, ¿puedo colaborar?","acceptedAnswer":{"@type":"Answer","text":"Sí. Elige «Soy una marca» en el formulario y cuéntanos qué producto o apoyo quieres aportar."}}]}</script>
 <style id="accesible">
 /* Accesibilidad (auditoría G1 y G2, dic. 2026): botones de verdad y zonas para el dedo de al menos 44 px */
@@ -745,6 +757,18 @@ pos();ui(H.classList.contains("off"))})()</script>
   <div class="rv" style="--i:3"><b data-n="151" id="nbart">151</b><span>bartenders y contando</span></div>
   <p class="elite rv" style="--i:4"><span>Los tres primeros del ranking mundial de Flair han competido en El Gran Bartender.</span> <small>Roman Zapata, Kirill Rudak y Michael Moreni · ranking WFA, octubre de 2026</small></p>
 </div></div>
+<section class="sec" id="reels"><div class="wrap">
+  <h2 class="rv">Lo que se vive en El Gran Bartender</h2>
+  <p class="rv" style="max-width:62ch">Reels de nuestro Instagram, con sus cifras de diciembre de 2026. Pulsa uno para verlo.</p>
+  <ul class="reels">
+    <li><a href="https://www.instagram.com/share/DcKVxsr9m" target="_blank" rel="noopener"><span class="rcv"><img src="reels/1-last-guy.webp" alt="Michael Moreni lanza una botella y un vaso ante el público" width="396" height="704" loading="lazy" decoding="async"><i aria-hidden="true">▶</i></span><b>39,3 mill.</b> <small>reproducciones</small> <span class="rlk"><i aria-hidden="true">♥</i> <span>2,4 mill.</span> <span>me gusta</span></span> <span>«It's all about the last guy» · Michael Moreni</span></a></li>
+    <li><a href="https://www.instagram.com/share/QA98IHrr_" target="_blank" rel="noopener"><span class="rcv"><img src="reels/2-station-or-stage.webp" alt="Michael Moreni de espaldas en el escenario de un teatro con palcos" width="396" height="704" loading="lazy" decoding="async"><i aria-hidden="true">▶</i></span><b>158.000</b> <small>reproducciones</small> <span class="rlk"><i aria-hidden="true">♥</i> <span>10.100</span> <span>me gusta</span></span> <span>«STATION or STAGE?» · Michael Moreni, Teatro Pereyra (Ibiza)</span></a></li>
+    <li><a href="https://www.instagram.com/share/BqBxbunDu5" target="_blank" rel="noopener"><span class="rcv"><img src="reels/3-another-level.webp" alt="Michael Moreni sobre la barra, con una botella en equilibrio y vasos en el aire" width="396" height="704" loading="lazy" decoding="async"><i aria-hidden="true">▶</i></span><b>60.200</b> <small>reproducciones</small> <span class="rlk"><i aria-hidden="true">♥</i> <span>3.273</span> <span>me gusta</span></span> <span>«To another level» · Michael Moreni, Flair en Ibiza</span></a></li>
+    <li><a href="https://www.instagram.com/share/EKvHZI8fg" target="_blank" rel="noopener"><span class="rcv"><img src="reels/4-gran-bartender-2023.webp" alt="Michael Moreni con una botella y un vaso en equilibrio sobre la cabeza" width="396" height="704" loading="lazy" decoding="async"><i aria-hidden="true">▶</i></span><b>20.100</b> <small>reproducciones</small> <span class="rlk"><i aria-hidden="true">♥</i> <span>912</span> <span>me gusta</span></span> <span>«El Gran Bartender 2023» · Michael Moreni</span></a></li>
+    <li><a href="https://www.instagram.com/reel/Ddd3KCvIMP-/" target="_blank" rel="noopener"><span class="rcv"><img src="reels/5-gijon-2026.webp" alt="Cartel: 29 y 30 de septiembre, La Buena Vida, El Gran Bartender" width="396" height="704" loading="lazy" decoding="async"><i aria-hidden="true">▶</i></span><b>15.337</b> <small>reproducciones</small> <span class="rlk"><i aria-hidden="true">♥</i> <span>203</span> <span>me gusta</span></span> <span>Gijón, centro de la coctelería mundial · septiembre de 2026</span></a></li>
+    <li><a href="https://www.instagram.com/reel/DcqrB4xoW3J/" target="_blank" rel="noopener"><span class="rcv"><img src="reels/6-villamanan-gijon.webp" alt="Un bartender sirve dos botellas a la vez en una coctelera dorada" width="396" height="704" loading="lazy" decoding="async"><i aria-hidden="true">▶</i></span><b>5.575</b> <small>reproducciones</small> <span class="rlk"><i aria-hidden="true">♥</i> <span>103</span> <span>me gusta</span></span> <span>De Villamañán a Gijón · agosto de 2026</span></a></li>
+  </ul>
+</div></section>
 <section class="next" id="proxima"><div class="wrap rv">
   <div><h2>Próxima edición</h2><p class="nm" id="px-n">El Gran Bartender Ibiza · III edición</p><p class="nd" id="px-d">27 y 28 de abril de 2027 · Sa Peixateria, Ibiza ciudad</p></div>
   <div class="cdw"><span class="cdt">Faltan</span><div class="cd" role="timer" aria-label="Cuenta atrás hasta la III edición"><div><b id="cd-d">0</b><span>días</span></div><div><b id="cd-h">00</b><span>horas</span></div><div><b id="cd-m">00</b><span>min</span></div><div><b id="cd-s">00</b><span>seg</span></div></div></div>
@@ -857,6 +881,18 @@ pos();ui(H.classList.contains("off"))})()</script>
   <ol class="isteps rv" id="isteps"></ol>
   <div id="ibody"></div>
 </div></section>
+<section class="sec" id="prensa" style="padding-top:0"><div class="wrap">
+  <h2 class="rv">En la prensa</h2>
+  <p class="rv">Lo que cuentan los medios de El Gran Bartender.</p>
+  <ul class="press">
+    <li><a href="https://www.periodicodeibiza.es/pitiusas/aldia/2025/09/29/2480311/ibiza-cocktail-week-convierte-isla-epicentro-cocteleria.html" target="_blank" rel="noopener"><span class="pmd">Periódico de Ibiza</span> <b lang="es">Ibiza Cocktail Week convierte a la isla en epicentro de la coctelería</b> <small>29 de septiembre de 2025</small> <span class="pgo">Leer el artículo →</span></a></li>
+    <li><a href="https://lavozdeibiza.com/actualidad/ibiza-se-convierte-en-capital-mundial-de-la-cocteleria-durante-una-semana-unica/" target="_blank" rel="noopener"><span class="pmd">La Voz de Ibiza</span> <b lang="es">Ibiza se convierte en capital mundial de la coctelería durante una semana única</b> <small>29 de septiembre de 2025</small> <span class="pgo">Leer el artículo →</span></a></li>
+    <li><a href="https://www.elcomercio.es/gijon/acrobacias-coctelera-gijon-20250429211136-nt.html" target="_blank" rel="noopener"><span class="pmd">El Comercio</span> <b lang="es">Acrobacias con la coctelera en Gijón</b> <small>29 de abril de 2025</small> <span class="pgo">Leer el artículo →</span></a></li>
+    <li><a href="https://www.elcomercio.es/gijon/gijon-reunira-mejores-baristas-gran-bartender-20250419184047-nt.html" target="_blank" rel="noopener"><span class="pmd">El Comercio</span> <b lang="es">Gijón reunirá a los mejores baristas en el Gran Bartender</b> <small>19 de abril de 2025</small> <span class="pgo">Leer el artículo →</span></a></li>
+    <li><a href="https://www.youtube.com/watch?v=77iwfFFo4Lw" target="_blank" rel="noopener"><span class="pmd">TPA · Conexión TPA</span> <b lang="es">El Gran Bartender 2023</b> <small>Abril de 2023 · Vídeo</small> <span class="pgo">Ver el vídeo →</span></a></li>
+    <li><a href="https://www.elcomercio.es/gastronomia/espectaculares-malabares-gran-bartender-acrobacias-cocteleria-colloto-20220601032231-ga.html" target="_blank" rel="noopener"><span class="pmd">El Comercio</span> <b lang="es">Fotos: Los espectaculares malabares del Gran Bartender</b> <small>1 de junio de 2022</small> <span class="pgo">Leer el artículo →</span></a></li>
+  </ul>
+</div></section>
 <section class="sec" id="contacto" style="padding-top:0"><div class="wrap">
   <h2 class="rv">Hablemos</h2>
   <p class="rv" style="max-width:52ch;margin:0 0 24px">Competidores, marcas, prensa o público: cuéntanos quién eres y qué quieres hacer, y te contesta una persona del equipo.</p>
@@ -927,6 +963,6 @@ function h(){if(location.hash==="#para-marcas")ver(false)}h();addEventListener("
 <a id="fc" href="#contacto" aria-label="Ir al formulario de contacto">✉ Escríbenos</a>
 <div id="mbar" role="navigation" aria-label="Accesos rápidos"><a class="q" href="#inscripcion">Quiero competir</a><a class="e" href="#contacto">Escríbenos</a></div>
 
-<script src="js/carga.js?v=d821793b26" defer></script>
+<script src="js/carga.js?v=84bd6d9190" defer></script>
 </body>
 </html>
